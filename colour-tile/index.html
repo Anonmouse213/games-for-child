@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Colour Tile</title>
+<meta name="description" content="Colour animals, landscapes and characters tile by tile. Free, with no ads and no tracking.">
+<meta name="theme-color" content="#a9dfe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Colour Tile">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4L2.8 9.600l6.4-.9z"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+</svg>
+
+<main id="gallery">
+  <header class="masthead">
+    <h1 class="wordmark" aria-label="Colour Tile"></h1>
+    <nav class="tabs" aria-label="Kinds of picture"></nav>
+  </header>
+  <div class="wall" id="wall"></div>
+  <footer><button class="plain" id="grownups">For grown-ups</button></footer>
+</main>
+
+<section id="play" hidden aria-label="Colouring">
+  <header class="bar">
+    <button class="key" id="back" aria-label="Back to all pictures"><svg><use href="#i-back"/></svg></button>
+    <div class="progress" role="progressbar" aria-label="Picture finished" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <button class="key zoom" id="zoom-out" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+    <button class="key zoom" id="zoom-in" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
+    <button class="key" id="find" aria-label="Find a tile"><svg><use href="#i-find"/></svg></button>
+    <button class="key" id="sound" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+  </header>
+  <div class="stage">
+    <canvas id="board" role="img" aria-label="Picture made of numbered tiles"></canvas>
+    <button class="reveal" id="reveal" hidden aria-label="Make it dance"><img class="scene" alt=""><img class="hero" alt=""></button>
+  </div>
+  <div class="tray" id="tray" role="group" aria-label="Colours"></div>
+  <div class="cheer" id="cheer" hidden>
+    <p id="cheer-name"></p>
+    <div>
+      <button class="big" id="next">Next picture</button>
+      <button class="big quiet" id="again">Colour it again</button>
+    </div>
+  </div>
+</section>
+
+<dialog id="sizes" aria-labelledby="sizes-name">
+  <h2 id="sizes-name"></h2>
+  <div class="sizes"></div>
+  <button class="plain" data-close>Pick a different picture</button>
+</dialog>
+
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title" tabindex="-1" autofocus>For grown-ups</h2>
+  <h3>Put it on the home screen</h3>
+  <p><b>iPad:</b> open this page in Safari, tap Share, then Add to Home Screen.</p>
+  <p><b>Android:</b> open this page in Chrome, tap the three dots, then Add to home screen or Install.</p>
+  <p id="offline">Pictures are being saved so the game works offline.</p>
+  <h3>Which size?</h3>
+  <p>Small suits ages 2 to 4, Medium 4 to 6, Large 6 to 8 and Giant 8 and up. On Small, a thick brush fills nearby tiles too.</p>
+  <h3>How it works</h3>
+  <p>Tap a colour and its tiles turn yellow. Tap or drag over them to fill them in. Pinch to zoom, and drag from an unlit tile to move around. The magnifying glass finds a tile that was missed.</p>
+  <h3>Privacy</h3>
+  <p>There are no ads, accounts or tracking. Progress is saved only on this device.</p>
+  <p><a href="https://github.com/Anonmouse213/games-for-child/blob/main/colour-tile/CREDITS.md" target="_blank" rel="noopener">Picture credits</a></p>
+  <button class="big" data-close>Close</button>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+ "animals": {
+  "Red fox": "Vulpes vulpes", "Lion": "Panthera leo", "Tiger": "Panthera tigris",
+  "Elephant": "Loxodonta africana", "Giraffe": "Giraffa", "Zebra": "Equus quagga",
+  "Koala": "Phascolarctos cinereus", "Kangaroo": "Macropus giganteus", "Penguin": "Pygoscelis papua",
+  "King penguin": "Aptenodytes patagonicus", "Polar bear": "Ursus maritimus", "Brown bear": "Ursus arctos",
+  "Wolf": "Canis lupus", "Bunny": "Sylvilagus floridanus", "Squirrel": "Sciurus vulgaris",
+  "Hedgehog": "Erinaceus europaeus", "Deer": "Cervus elaphus", "Horse": "Equus caballus",
+  "Cow": "Bos taurus", "Sheep": "Ovis aries", "Goat": "Capra hircus", "Duck": "Anas platyrhynchos",
+  "Mandarin duck": "Aix galericulata", "Rooster": "Gallus gallus", "Cat": "Felis catus",
+  "Dog": "Canis familiaris", "Snowy owl": "Bubo scandiacus", "Little owl": "Athene noctua",
+  "Macaw": "Ara macao", "Rainbow lorikeet": "Trichoglossus moluccanus", "Flamingo": "Phoenicopterus roseus",
+  "Toucan": "Ramphastos toco", "Kingfisher": "Alcedo atthis", "Kookaburra": "Dacelo novaeguineae",
+  "Robin": "Erithacus rubecula", "Blue tit": "Cyanistes caeruleus", "Peacock": "Pavo cristatus",
+  "Swan": "Cygnus olor", "Puffin": "Fratercula arctica", "Bald eagle": "Haliaeetus leucocephalus",
+  "Monarch butterfly": "Danaus plexippus", "Swallowtail butterfly": "Papilio machaon",
+  "Ladybird": "Coccinella septempunctata", "Honeybee": "Apis mellifera", "Dragonfly": "Trithemis aurora",
+  "Tree frog": "Agalychnis callidryas", "Green tree frog": "Litoria caerulea", "Sea turtle": "Chelonia mydas",
+  "Tortoise": "Chelonoidis", "Chameleon": "Chamaeleonidae", "Gecko": "Phelsuma",
+  "Clownfish": "Amphiprion ocellaris", "Angelfish": "Pomacanthidae", "Seahorse": "Hippocampus",
+  "Jellyfish": "Chrysaora", "Starfish": "Asteroidea", "Dolphin": "Tursiops", "Humpback whale": "Megaptera novaeangliae",
+  "Seal": "Phoca vitulina", "Sea otter": "Enhydra lutris", "Octopus": "Octopoda", "Crab": "Grapsus grapsus",
+  "Lemur": "Lemur catta", "Orangutan": "Pongo", "Red panda": "Ailurus fulgens", "Meerkat": "Suricata suricatta",
+  "Camel": "Camelus", "Hippo": "Hippopotamus amphibius", "Rhino": "Ceratotherium simum",
+  "Leopard": "Panthera pardus", "Cheetah": "Acinonyx jubatus", "Raccoon": "Procyon lotor",
+  "Echidna": "Tachyglossus aculeatus", "Wombat": "Vombatus ursinus", "Quokka": "Setonix brachyurus",
+  "Cardinal": "Cardinalis cardinalis", "Hummingbird": "Trochilidae", "Pelican": "Pelecanus conspicillatus",
+  "Cockatoo": "Cacatua galerita", "Sunflower": "Helianthus annuus", "Giant panda": "Ailuropoda melanoleuca"
+ },
+ "landscapes": {
+  "mountain lake": "mountain lake reflection landscape",
+  "beach": "tropical beach palm trees",
+  "waterfall": "waterfall landscape",
+  "autumn": "autumn trees landscape",
+  "lighthouse": "lighthouse sea",
+  "balloons": "hot air balloons sky",
+  "flowers": "tulip field landscape",
+  "sunset": "sunset sea landscape"
+ }
+}
