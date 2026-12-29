@@ -292,6 +292,11 @@ $('#next').onclick = () => {
 // ---- buttons ----------------------------------------------------------------
 
 $('#back').onclick = () => { sound.pick(); goBack(); };
+$('#home').onclick = (e) => {
+  sound.pick();
+  // Step back when the games page is where we came from, so the phone's back button stays simple.
+  if (!history.state?.depth && document.referrer === $('#home').href) { e.preventDefault(); history.back(); }
+};
 $('#find').onclick = () => { sound.pick(); board.hint(); };
 $('#zoom-in').onclick = () => board.zoomBy(1.6);
 $('#zoom-out').onclick = () => board.zoomBy(1 / 1.6);

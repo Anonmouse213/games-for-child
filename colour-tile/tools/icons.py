@@ -1,4 +1,4 @@
-"""Draw the app icons from the fox's own tiles:  python -I tools/icons.py"""
+"""Draw the browser tab icon from the fox's own tiles:  python -I tools/icons.py"""
 import json
 from pathlib import Path
 
@@ -10,7 +10,7 @@ level = fox["levels"][0]
 n, big = level["n"], 1024
 
 
-def draw(margin):
+def draw(margin=20):
     img = Image.new("RGB", (big, big), "#a9dfe4")
     d = ImageDraw.Draw(img)
     cell = (big - margin * 2) / n
@@ -22,6 +22,4 @@ def draw(margin):
 
 
 (GAME / "icons").mkdir(exist_ok=True)
-for size in (180, 192, 512):
-    draw(20).resize((size, size), Image.LANCZOS).save(GAME / "icons" / f"icon-{size}.png", optimize=True)
-draw(130).resize((512, 512), Image.LANCZOS).save(GAME / "icons" / "icon-maskable-512.png", optimize=True)
+draw().resize((192, 192), Image.LANCZOS).save(GAME / "icons" / "icon-192.png", optimize=True)

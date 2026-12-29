@@ -5,7 +5,7 @@
 
 const GAME = 'colour-tile-game';
 const PICTURES = 'colour-tile-pictures-1';
-const FILES = ['./', 'index.html', 'style.css', 'pictures.json', 'manifest.webmanifest', 'fonts/grandstander.woff2',
+const FILES = ['./', 'index.html', 'style.css', 'pictures.json', 'fonts/grandstander.woff2',
   'js/app.js', 'js/board.js', 'js/confetti.js', 'js/saved.js', 'js/sound.js', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
