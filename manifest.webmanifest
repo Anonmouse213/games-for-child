@@ -1,7 +1,7 @@
 {
-  "name": "Colour Tile",
-  "short_name": "Colour Tile",
-  "description": "Colour animals, landscapes and characters tile by tile.",
+  "name": "My Games",
+  "short_name": "My Games",
+  "description": "Free games for children, with no ads and no tracking.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
