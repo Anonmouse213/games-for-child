@@ -99,3 +99,13 @@ It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tr
 changing those. `python dots/tools/outlines.py REVIEW` makes `dots/pictures.json` from the characters and puts sheets of
 every puzzle in the `REVIEW` folder to look at. It needs Pillow and numpy. `dots/js/page.js` draws the dots and follows
 the finger, and `python dots/tools/cover.py` draws the picture for the games page.
+
+## First Words
+
+Look at a picture and put the letters in place to spell it, by dragging or tapping. There are 43 words with 3 to 6 letters.
+Each has three stars, and each star gives less help: letters to copy, then empty spaces, then three extra letters too.
+The voice says each letter's name, then the whole word.
+
+It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after
+changing those. `words/js/words.js` holds the words and their pictures, `words/js/table.js` handles moving the letters,
+and `python words/tools/cover.py` draws the picture for the games page.

@@ -1,0 +1,71 @@
+/* Loaded after ../colour-tile/style.css, which has the colours, buttons, gallery and dialogs. */
+
+/* The name is written on letter tiles, like the ones in the game. */
+.wordmark { gap: 3px; font-size: clamp(.9rem, calc((100vw - 140px) / 14.4), 2.3rem); }
+.wordmark span { background: #fff; box-shadow: inset 0 -.14em 0 var(--c), 0 .1em 0 #1d2b5338; }
+.wordmark span:nth-child(5) { margin-right: .4em; }
+.wordmark span:nth-child(6) { margin-right: 0; }
+
+.tab { justify-content: center; min-height: 54px; padding: 10px 4px 7px; font-size: clamp(1rem, 4.6vw, 1.5rem); }
+
+/* ---- choosing a word ---- */
+.pic { background: #fff; }
+.pic img { object-fit: contain; padding: 6% 12% 25%; }
+.stars { flex: 1; display: flex; justify-content: center; gap: 4px; }
+.stars svg { width: 38px; height: 38px; fill: #fff; stroke: #9cc3cd; stroke-width: 2; }
+.stars svg.won { fill: var(--lit); stroke: var(--ink); }
+.stars svg.new { animation: win .7s; }
+.pic .stars { position: absolute; left: 0; right: 0; bottom: 5%; gap: 2%; }
+.pic .stars svg { width: 20%; height: auto; aspect-ratio: 1; }
+
+/* ---- playing ---- */
+#play { --room: 100vw; --most: 70px; --side: min(var(--most), calc((var(--room) - 32px - 8px * (var(--long) - 1)) / var(--long))); overflow: hidden; touch-action: none; }
+.stage { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 14px; padding: 0 16px 20px; }
+#friend { min-height: 0; height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+#picture { display: block; width: 100%; height: 100%; max-height: 420px; object-fit: contain; pointer-events: none; transform-origin: 50% 94%; }
+#picture.jump { animation: jump 1s 2; }
+
+.slots { display: flex; justify-content: center; gap: 8px; }
+.slot { position: relative; width: var(--side); height: calc(var(--side) * 1.12); border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 3px #9cc3cd; }
+.slot i, .tile { display: grid; place-items: center; padding-bottom: .06em; font-style: normal; font-weight: 700; font-size: calc(var(--side) * .74); line-height: 1; }
+.slot i { position: absolute; inset: 0; color: #a9c6d3; opacity: 0; transition: opacity .3s; }
+.slot.ghost i { opacity: 1; }
+.slot.glow { box-shadow: inset 0 0 0 4px var(--ink); background: #fff3b8; }
+.slot.glow i { color: #a08a2c; }
+/* A letter flying into place passes over the others, and must not take a tap meant for them. */
+.slot .tile { position: absolute; inset: 0; z-index: 2; width: auto; height: auto; pointer-events: none; }
+.slot.hop { animation: hop .5s; }
+.tile { width: var(--side); height: calc(var(--side) * 1.12); border-radius: 10px; background: #fff; box-shadow: 0 5px 0 var(--lip); touch-action: none; cursor: grab; }
+.slot .tile { background: var(--lit); box-shadow: 0 5px 0 #c99a00; }
+.tile.held { position: relative; z-index: 3; background: #fff3b8; box-shadow: 0 9px 0 var(--lip); cursor: grabbing; }
+.tile.used { visibility: hidden; }
+.tile.wiggle { animation: wiggle .7s 2; }
+
+/* The loose letters, and what takes their place at the end. */
+.under { display: grid; align-items: center; justify-items: center; background: var(--pool); padding: 18px 12px calc(var(--safe-b) + 22px); }
+.under > * { grid-area: 1 / 1; }
+.letters { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 13px 11px; max-width: calc(var(--side) * 5 + 46px); min-height: calc(var(--side) * 2.24 + 13px); }
+.after { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; visibility: hidden; }
+.after .big { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.after svg { width: 28px; height: 28px; margin-top: -4px; }
+.won .after { visibility: visible; }
+.won .letters { visibility: hidden; }
+
+@media (min-width: 700px) and (min-height: 700px) {
+  #play { --most: 96px; }
+  .stars svg { width: 50px; height: 50px; }
+  .slots { gap: 12px; }
+  .stage { padding-bottom: 28px; gap: 22px; }
+  .letters { max-width: none; min-height: calc(var(--side) * 1.12); flex-wrap: nowrap; gap: 10px; --side: min(76px, calc((100vw - 24px - 80px) / 9)); }
+}
+/* Phones on their side: the letters go to the right of the picture. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #play { --room: calc(100vw - 290px); --most: 62px; }
+  .stage { gap: 10px; padding-bottom: calc(var(--safe-b) + 16px); }
+  .under { width: 270px; background: none; padding: 0 14px 10px 0; }
+  .letters { max-width: 250px; --side: 56px; }
+  .after { flex-direction: column; }
+}
+
+@keyframes win { 0% { transform: scale(0) rotate(-120deg); } 60% { transform: scale(1.5) rotate(12deg); } }
+@keyframes wiggle { 20% { transform: rotate(-9deg) scale(1.06); } 50% { transform: rotate(9deg) scale(1.06); } 75% { transform: rotate(-5deg); } }
