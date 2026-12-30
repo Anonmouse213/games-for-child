@@ -1,11 +1,14 @@
 // The table: the board the picture is built on, the loose pieces beside it, and
 // dragging pieces from one to the other. A piece dropped near its place snaps in;
 // dropped anywhere else it glides back, so none can get lost.
+//
+// The tray never scrolls. If it did, the browser would take a sideways drag for a scroll
+// and the piece would not lift. Pieces that do not fit wait, and come out as others are placed.
 
 import { cut, KNOB } from './cut.js';
 
 const LIT = '#ffd93b', INK = '#1d2b53';
-const SMALLEST = 76; // loose pieces are never drawn smaller than this; the tray scrolls instead
+const SMALLEST = 60; // loose pieces are not shrunk below this to fit more in; the rest wait instead
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 export class Table {
@@ -17,12 +20,10 @@ export class Table {
     this.pieces = [];
     this.picture = null;
     new ResizeObserver(() => this.resize()).observe(area);
-    for (const type of ['pointermove', 'pointerup', 'pointercancel']) {
+    // lostpointercapture also comes after every pointerup, when there is nothing left to do.
+    for (const type of ['pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) {
       tray.addEventListener(type, (e) => this.drags.get(e.pointerId)?.[type](e));
     }
-    tray.addEventListener('wheel', (e) => {
-      if (tray.dataset.scroll === 'x' && !e.deltaX) tray.scrollLeft += e.deltaY;
-    }, { passive: true });
   }
 
   /**
@@ -87,7 +88,7 @@ export class Table {
   /** Where the picture is within the stage. */
   rect() { return { x: this.x, y: this.y, size: this.size }; }
 
-  /** Lay the loose pieces out as large as will fit. */
+  /** Lay the loose pieces out as large as will fit. The first `slots` of `order` are out; the rest are waiting. */
   arrange() {
     const { tray, order } = this;
     const before = new Map(order.map(({ el }) => [el, el.isConnected && el.getBoundingClientRect()]));
@@ -97,20 +98,31 @@ export class Table {
     let size = Math.floor(this.box);
     while (size > SMALLEST && Math.floor(w / size) * Math.floor(h / size) < order.length) size--;
     const cols = Math.max(1, Math.floor(w / size)), rows = Math.max(1, Math.floor(h / size));
-    const scroll = cols * rows >= order.length ? 'none' : this.wide ? 'y' : 'x';
-    if (scroll === 'x') size = Math.min(this.box, h / rows);
-    if (scroll === 'y') size = Math.min(this.box, w / cols);
-    tray.dataset.scroll = scroll;
-    tray.style.gridTemplate = scroll === 'x' ? `repeat(${rows}, ${size}px) / none`
-      : `none / repeat(${Math.min(cols, order.length) || 1}, ${size}px)`;
-    tray.style.gridAutoRows = tray.style.gridAutoColumns = size + 'px';
-    this.slots = order.length;
-    tray.replaceChildren(...order.map(({ el }) => el));
-    for (const { el } of order) {
+    const out = order.slice(0, cols * rows);
+    this.slots = out.length;
+    tray.style.gridTemplate = `none / repeat(${Math.min(cols, out.length) || 1}, ${size}px)`;
+    tray.style.gridAutoRows = size + 'px';
+    tray.replaceChildren(...out.map(({ el }) => el));
+    for (const { el } of out) {
       const from = before.get(el), to = el.getBoundingClientRect();
       if (!from || calm.matches) continue;
       el.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, {}], { duration: 350, easing: 'ease-out' });
     }
+  }
+
+  /** Take a placed piece out of the tray. The next one waiting, if any, comes out in its spot. */
+  takeOut(piece) {
+    const { order } = this;
+    if (order.length > this.slots) {
+      const [next] = order.splice(this.slots, 1);
+      order[order.indexOf(piece)] = next;
+      piece.el.replaceWith(next.el);
+      if (!calm.matches) next.el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.12)' }, {}], { duration: 320, easing: 'ease-out' });
+      return;
+    }
+    this.order = order.filter((p) => p !== piece);
+    // Close the gaps now and then, not after every piece, so pieces do not keep moving.
+    if (this.slots > 9 && this.order.length <= this.slots / 2) this.untidy = true;
   }
 
   // ---- drawing ----------------------------------------------------------------
@@ -183,7 +195,6 @@ export class Table {
   grab(e, piece) {
     if (e.button || this.drags.has(e.pointerId) || piece.busy) return;
     piece.landNow?.(); // caught while still gliding back
-    const scroll = this.tray.dataset.scroll;
     const touch = e.pointerType !== 'mouse';
     const start = piece.el.getBoundingClientRect();
     const gripX = e.clientX - (start.x + start.width / 2), gripY = e.clientY - (start.y + start.height / 2);
@@ -191,7 +202,7 @@ export class Table {
     const raise = touch && this.cell < 110 ? this.cell * 0.5 + 20 : 0;
     const shrunk = start.width / this.box;
     const time = calm.matches ? 0 : 140;
-    let float = null, x = 0, y = 0;
+    let float, x = 0, y = 0;
 
     const follow = (at) => {
       x = at.clientX - gripX;
@@ -222,18 +233,15 @@ export class Table {
     };
     const finish = (dropped) => {
       this.drags.delete(e.pointerId);
-      if (!float) return;
       const board = this.canvas.getBoundingClientRect();
       const left = board.x + this.x, top = board.y + this.y;
       const homeX = left + (piece.c + 0.5) * this.cell, homeY = top + (piece.r + 0.5) * this.cell;
       if (dropped && Math.hypot(x - homeX, y - homeY) < this.cell * (this.n <= 3 ? 0.55 : 0.42)) {
         this.placed[piece.i] = 1;
-        this.order = this.order.filter((p) => p !== piece);
+        this.takeOut(piece);
         piece.flying = true;
         this.draw();
         land(homeX, homeY, 1, () => { piece.flying = false; this.draw(); });
-        // Close the gaps now and then, not after every piece, so pieces do not keep moving.
-        if (this.slots > 9 && this.order.length <= this.slots / 2) this.untidy = true;
         this.onPlace();
       } else {
         const over = x > left && x < left + this.size && y > top && y < top + this.size;
@@ -249,31 +257,20 @@ export class Table {
     const drag = {
       piece,
       held: false,
-      pointermove: (at) => {
-        if (!float) {
-          // In a tray that scrolls, sideways is a scroll and outwards is a lift.
-          const dx = Math.abs(at.clientX - e.clientX), dy = Math.abs(at.clientY - e.clientY);
-          const [along, out] = scroll === 'x' ? [dx, dy] : [dy, dx];
-          if (!(out > 6 && out > along) && Math.hypot(dx, dy) < 24) return;
-          lift(at);
-        }
-        follow(at);
-      },
-      pointerup: () => {
-        if (!float) piece.el.animate([{}, { transform: 'translateY(-8px)' }, {}], { duration: 250 });
-        finish(true);
-      },
+      pointermove: follow,
+      pointerup: () => finish(true),
       pointercancel: () => finish(false),
+      lostpointercapture: () => finish(false),
       /** Let go at once: the table is closing or changing size. */
       stop: () => {
         this.drags.delete(e.pointerId);
-        float?.remove();
+        float.remove();
         piece.el.classList.remove('held');
         piece.busy = false;
       },
     };
-    this.drags.set(e.pointerId, drag);
     piece.el.setPointerCapture(e.pointerId);
-    if (scroll === 'none' || !touch) lift(e);
+    this.drags.set(e.pointerId, drag);
+    lift(e);
   }
 }
