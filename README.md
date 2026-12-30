@@ -150,3 +150,16 @@ filling it is right. The voice says each shape's name.
 It uses Colour Tile's `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after changing those.
 `shapes/js/pictures.js` holds the shapes and pictures and works out what covers what, `shapes/js/table.js` handles moving
 and turning them, and `shapes/tools/cover.html` is the picture for the games page.
+
+## Cake Maker
+
+Mix, bake and decorate cakes, cupcakes, muffins, doughnuts, pizza and ice cream, then blow out the candles and eat it all
+up with an animal friend. There are two ways to play. In My kitchen there are no wrong answers, and everything made is kept
+on the shelf. In Birthday orders each of the 12 animals asks for something, and each of its three stars asks for more.
+There are no nuts, and the pizza toppings have no meat.
+
+It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after
+changing those. `cakes/js/foods.js` lists the foods, choices and toppings, `cakes/js/draw.js` draws the food,
+`cakes/js/toppings.js` everything that goes on it, `cakes/js/kitchen.js` the bowl and the oven, `cakes/js/board.js` handles
+decorating, `cakes/js/orders.js` what the animals ask for, and `cakes/tools/cover.html` is the picture for the games page.
+Taking something out of `foods.js` or `toppings.js` also takes it off food already saved.

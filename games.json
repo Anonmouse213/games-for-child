@@ -8,5 +8,6 @@
   { "name": "Listen and Find", "folder": "find" },
   { "name": "Feed the Animals", "folder": "feed" },
   { "name": "Sticker Scenes", "folder": "stickers" },
-  { "name": "Shape Builder", "folder": "shapes" }
+  { "name": "Shape Builder", "folder": "shapes" },
+  { "name": "Cake Maker", "folder": "cakes" }
 ]
