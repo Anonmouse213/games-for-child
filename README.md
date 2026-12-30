@@ -61,6 +61,8 @@ the [Open Font Licence](colour-tile/fonts/LICENSE.txt).
 
 Drag the pieces onto the board and they snap into place. It uses Colour Tile's 315 pictures, each cut into 4, 9, 25 or 49
 pieces. A piece dropped in the wrong place goes back to the others, and after two wrong tries its place lights up.
+Pieces that do not fit on the screen wait, and come out as others are placed. The tray must not scroll, because the
+browser would then take a sideways drag for a scroll and the piece would not lift.
 
 It also uses Colour Tile's `style.css`, font, sounds and confetti, so check both games after changing those.
 `jigsaw/js/cut.js` makes the piece shapes, `jigsaw/js/table.js` handles the board and dragging, and
