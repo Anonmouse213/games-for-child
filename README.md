@@ -140,3 +140,13 @@ Animals, so check it too after changing those. `stickers/js/things.js` lists the
 `stickers/js/scene.js` handles the picture, `stickers/js/tray.js` the stickers to choose from, `stickers/img` holds the
 backgrounds and other stickers, drawn for this game, and `stickers/tools/cover.html` is the picture for the games page.
 Taking a sticker out of `things.js` also takes it out of pictures already made.
+
+## Shape Builder
+
+Turn and slide squares, rectangles, triangles and parts of circles to build one of 16 pictures. Each has three stars:
+lines to show where every shape goes, then shapes that have to be turned, then only the outside edge, where any way of
+filling it is right. The voice says each shape's name.
+
+It uses Colour Tile's `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after changing those.
+`shapes/js/pictures.js` holds the shapes and pictures and works out what covers what, `shapes/js/table.js` handles moving
+and turning them, and `shapes/tools/cover.html` is the picture for the games page.

@@ -1,0 +1,69 @@
+/* Loaded after ../colour-tile/style.css, which has the colours, buttons, gallery and dialogs. */
+
+.wordmark { font-size: clamp(.7rem, calc((100vw - 140px) / 17.5), 2.4rem); gap: 2px; }
+.wordmark span { background: var(--c); }
+.wordmark span:nth-child(5) { margin-right: .34em; }
+.wordmark span:nth-child(6) { margin-right: 0; }
+
+/* ---- shapes ---- */
+.art { display: block; stroke: none; overflow: visible; }
+.tile { fill: var(--c); stroke: #fff; stroke-width: .06; stroke-linejoin: round; }
+
+/* ---- choosing a picture ---- */
+.pic { background: #fff; }
+.pic .art { width: 100%; height: 100%; padding: 2% 8% 20%; pointer-events: none; transition: transform .16s; }
+.pic:active .art { transform: scale(.93); }
+.stars { flex: 1; display: flex; justify-content: center; gap: 4px; }
+.stars svg { width: 38px; height: 38px; fill: #fff; stroke: #9cc3cd; stroke-width: 2; }
+.stars svg.won { fill: var(--lit); stroke: var(--ink); }
+.stars svg.new { animation: win .7s; }
+.pic .stars { position: absolute; left: 0; right: 0; bottom: 5%; gap: 2%; }
+.pic .stars svg { width: 20%; height: auto; aspect-ratio: 1; }
+
+/* ---- playing ---- */
+#play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); touch-action: none; overflow: hidden; }
+.stage { display: grid; grid-template: minmax(0, 1.35fr) minmax(0, 1fr) / minmax(0, 1fr); }
+#board { position: static; grid-area: 1 / 1; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+#tray { grid-area: 2 / 1; min-height: 0; margin: 10px 12px calc(var(--safe-b) + 14px); }
+/* The colour behind the shapes reaches the edges; the shapes keep clear of them. */
+.stage::after { content: ""; grid-area: 2 / 1; background: var(--pool); z-index: -1; }
+.stage { isolation: isolate; }
+.edge { fill: #9cc3cd; stroke: #9cc3cd; stroke-width: .13; stroke-linejoin: round; }
+.fill { fill: #fff; stroke: #fff; stroke-width: .02; }
+.line { fill: none; stroke: #9cc3cd; stroke-width: .05; stroke-dasharray: .13 .1; stroke-linecap: round; }
+.hint path { fill: var(--c); animation: glow 1s infinite alternate; }
+
+.piece { position: absolute; translate: -50% -50%; pointer-events: none; touch-action: none; cursor: grab; transition: left .22s, top .22s, scale .22s, rotate .18s; }
+.piece path { pointer-events: fill; }
+.piece i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; pointer-events: auto; }
+.piece svg { position: relative; width: 100%; height: 100%; }
+.placed i { display: none; }
+.placed { transition-duration: .12s; }
+.fixed { cursor: default; }
+.piece.held { z-index: 2; cursor: grabbing; transition: scale .12s; }
+.held .tile { filter: drop-shadow(0 .08px .08px #1d2b5366); }
+.gliding i, .gliding path { pointer-events: none; }
+.wobble svg { animation: wobble .5s 3; }
+
+#built { grid-area: 1 / 1; min-width: 0; min-height: 0; transform-origin: 50% 90%; }
+#built .art { width: 100%; height: 100%; max-width: 800px; margin: auto; }
+#built.jump { animation: jump 1s 2; }
+.after { grid-area: 2 / 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 14px; }
+.after .big { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.after svg { width: 28px; height: 28px; margin-top: -4px; }
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .stars svg { width: 50px; height: 50px; }
+}
+/* On its side, the shapes wait on the right. */
+@media (orientation: landscape) {
+  .bar { grid-column: 1 / -1; }
+  #play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .stage { grid-template: minmax(0, 1fr) / minmax(0, 1.15fr) minmax(0, 1fr); }
+  #tray, .after, .stage::after { grid-area: 1 / 2; }
+  .after { flex-direction: column; align-items: center; }
+}
+
+@keyframes win { 0% { transform: scale(0) rotate(-120deg); } 60% { transform: scale(1.5) rotate(12deg); } }
+@keyframes glow { from { opacity: .15; } to { opacity: .6; } }
+@keyframes wobble { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }

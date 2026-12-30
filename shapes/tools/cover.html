@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- The picture for the games page. To draw it again, serve the whole site on this computer, then
+     chrome --headless=new --window-size=900,900 --screenshot=cover.png http://127.0.0.1:8124/shapes/tools/cover.html
+     and save cover.png as ../cover.webp, 900 by 900. -->
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 900px; height: 900px; overflow: hidden; background: linear-gradient(#c3eaed 6px, transparent 6px) 0 0 / 100px 100px, linear-gradient(90deg, #c3eaed 6px, transparent 6px) 0 0 / 100px 100px, #a9dfe4; }
+  svg { width: 900px; height: 900px; }
+  .edge { fill: #fff; stroke: #fff; stroke-width: .3; stroke-linejoin: round; }
+  .line { fill: #fff; stroke: #86bcc6; stroke-width: .06; stroke-dasharray: .16 .12; }
+  .tile { fill: var(--c); stroke: #fff; stroke-width: .07; stroke-linejoin: round; }
+  .lifted { filter: drop-shadow(0 .1px .1px #1d2b5366); }
+</style>
+<script type="module">
+  import { byKey, shapeAt } from '../js/pictures.js';
+  const { slots } = byKey.get('house'), roof = slots[0];
+  const extras = '<circle cx="1" cy="3" r=".52" fill="#c9ecff" stroke="#fff" stroke-width=".1"/><path d="M2.500 4V3.100a.5.500 0 0 1 1 0V4Z" fill="#a9744a"/>';
+  document.body.innerHTML = `<svg viewBox="-.7 -1.1 5.4 5.4">${slots.map((slot) => shapeAt(slot, 'class="edge"')).join('')}${shapeAt(roof, 'class="line"')}`
+    + slots.slice(1).map((slot) => shapeAt(slot, `class="tile" style="--c:${slot.colour}"`)).join('') + extras
+    + `<g class="lifted" transform="translate(.45 -.75) rotate(9 2 1)">${shapeAt(roof, `class="tile" style="--c:${roof.colour}"`)}</g></svg>`;
+</script>
