@@ -7,7 +7,7 @@ const GAME = 'dots-game';
 const PICTURES = 'colour-tile-pictures-1';
 const FILES = ['./', 'index.html', 'style.css', 'pictures.json', 'js/app.js', 'js/page.js', 'js/saved.js',
   '../colour-tile/style.css', '../colour-tile/fonts/grandstander.woff2',
-  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js',
+  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js', '../colour-tile/js/taps.js',
   '../tracing/js/voice.js', '../icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

@@ -1,5 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
+import { quickTaps } from '../../colour-tile/js/taps.js';
 import { hush, say } from '../../tracing/js/voice.js';
 import { ANIMALS, byName, MOST, ordersFor } from './animals.js';
 import * as saved from './saved.js';
@@ -230,28 +231,7 @@ $('.wordmark').replaceChildren(...[...'FeedtheAnimals'].map((letter, i) => {
 }));
 
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => sound.wake(), { capture: true });
-// After a quick flick Chrome can send no click for the next tap, so while playing, buttons act as the finger lifts.
-const pressed = new Map(); // the button under each finger
-let ignoreClick = false; // the browser may still send its own click for a tap already acted on
-addEventListener('pointerdown', (e) => {
-  ignoreClick = false;
-  const button = e.target.closest('#play button:not(.food)');
-  if (button && e.pointerType !== 'mouse') pressed.set(e.pointerId, button);
-}, { capture: true });
-addEventListener('pointerup', (e) => {
-  const button = pressed.get(e.pointerId);
-  pressed.delete(e.pointerId);
-  if (!button?.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
-  button.click();
-  ignoreClick = true;
-});
-addEventListener('pointercancel', (e) => pressed.delete(e.pointerId));
-addEventListener('click', (e) => {
-  if (!ignoreClick || !e.isTrusted || !e.detail) return; // detail is 0 for the keyboard
-  ignoreClick = false;
-  e.preventDefault();
-  e.stopPropagation();
-}, { capture: true });
+quickTaps($('#play'), '.food');
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => {

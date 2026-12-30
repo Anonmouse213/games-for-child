@@ -2,6 +2,7 @@ import { Board } from './board.js';
 import { confetti } from './confetti.js';
 import * as saved from './saved.js';
 import * as sound from './sound.js';
+import { quickTaps } from './taps.js';
 
 const $ = (selector) => document.querySelector(selector);
 const SIZES = ['Small', 'Medium', 'Large', 'Giant'];
@@ -329,6 +330,7 @@ $('.wordmark').replaceChildren(...[...'ColourTile'].map((letter, i) => {
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => sound.wake(), { capture: true });
 addEventListener('pagehide', store);
 document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
+quickTaps($('#play'));
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
 

@@ -7,7 +7,7 @@ const GAME = 'feed-game';
 const PICTURES = 'colour-tile-pictures-1';
 const FILES = ['./', 'index.html', 'style.css', 'js/animals.js', 'js/app.js', 'js/saved.js', 'js/table.js',
   '../colour-tile/style.css', '../colour-tile/fonts/grandstander.woff2',
-  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js',
+  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js', '../colour-tile/js/taps.js',
   '../tracing/js/voice.js', '../icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

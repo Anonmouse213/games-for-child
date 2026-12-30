@@ -7,7 +7,7 @@ const GAME = 'jigsaw-game';
 const PICTURES = 'colour-tile-pictures-1';
 const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/cut.js', 'js/saved.js', 'js/table.js',
   '../colour-tile/style.css', '../colour-tile/pictures.json', '../colour-tile/fonts/grandstander.woff2',
-  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js', '../icons/icon-192.png'];
+  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js', '../colour-tile/js/taps.js', '../icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

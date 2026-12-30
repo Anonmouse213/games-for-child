@@ -1,5 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
+import { quickTaps } from '../../colour-tile/js/taps.js';
 import { cut } from './cut.js';
 import * as saved from './saved.js';
 import { Table } from './table.js';
@@ -281,6 +282,7 @@ $('.wordmark').replaceChildren(...[...'Jigsaw'].map((letter, i) => {
 }));
 
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => sound.wake(), { capture: true });
+quickTaps($('#play'));
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
 
