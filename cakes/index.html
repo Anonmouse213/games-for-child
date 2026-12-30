@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Cake Maker</title>
+<meta name="description" content="Mix, bake and decorate cakes, cupcakes, muffins, doughnuts, pizza and ice cream. Free, with no ads and no tracking.">
+<meta name="theme-color" content="#a9dfe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- Adding any game to the home screen installs the whole My Games app. -->
+<meta name="apple-mobile-web-app-title" content="My Games">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="preload" href="../colour-tile/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The shared look comes from Colour Tile; style.css adds what only this game has. -->
+<link rel="stylesheet" href="../colour-tile/style.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.500 4.500 4 9l4.500 4.500M4.500 9H14a5.500 5.500 0 0 1 0 11H9"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4.500 12.500 5 5 10-11"/></symbol>
+  <symbol id="i-none" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 6.500h16M9 6V3.500h6V6M6 6.500 7 20.500h10l1-14M10 10.500v6M14 10.500v6"/></symbol>
+  <symbol id="i-blow" viewBox="0 0 24 24"><path d="M3 9h10.500a2.800 2.800 0 1 0-2.800-2.800M3 13h15a2.800 2.800 0 1 1-2.800 2.800M3 17h7.500a2.300 2.300 0 1 1-2.300 2.300"/></symbol>
+  <symbol id="i-eat" viewBox="0 0 24 24"><path d="M6 3v5.500a2.500 2.500 0 0 0 5 0V3M8.500 3v18M17.500 21v-7H15V7.500C15 5 16 3 17.500 3z"/></symbol>
+</svg>
+
+<main id="gallery">
+  <header class="masthead">
+    <div class="title">
+      <a class="key" id="home" href="../" aria-label="All games"><svg aria-hidden="true"><use href="#i-home"/></svg></a>
+      <h1 class="wordmark" aria-label="Cake Maker"></h1>
+    </div>
+    <div class="tabs">
+      <button class="tab" id="kitchen"><img alt=""><span>My kitchen</span></button>
+      <button class="tab" id="orders"><img alt=""><span>Birthday orders</span></button>
+    </div>
+  </header>
+  <div class="wall" id="wall"></div>
+  <section id="shelf" hidden>
+    <h2>My shelf</h2>
+    <div class="wall"></div>
+  </section>
+  <footer><button class="plain" id="grownups">For grown-ups</button></footer>
+</main>
+
+<section id="play" hidden aria-label="Cake Maker">
+  <header class="bar">
+    <button class="key" id="back" aria-label="Back to the kitchen"><svg><use href="#i-back"/></svg></button>
+    <span class="stars" id="stars"></span>
+    <button id="ticket" hidden></button>
+    <button class="key" id="undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
+    <button class="key" id="sound" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+    <button class="key" id="next" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+  </header>
+  <div class="stage"><div id="scene"></div></div>
+  <div class="under">
+    <div class="sets" id="sets" role="group" aria-label="Kinds of decoration"></div>
+    <div id="tray"></div>
+    <div id="rows"></div>
+    <div id="watch"></div>
+    <div id="party">
+      <div id="guests"></div>
+      <button class="big" id="act"></button>
+      <button class="big" id="home-again" hidden><svg aria-hidden="true"><use href="#i-next"/></svg><span></span></button>
+    </div>
+    <div id="bin"><svg aria-hidden="true"><use href="#i-bin"/></svg></div>
+  </div>
+</section>
+
+<dialog id="friends" aria-labelledby="friends-title">
+  <h2 id="friends-title" tabindex="-1" autofocus>Who is it for?</h2>
+  <div class="sizes" id="choices"></div>
+  <button class="plain" data-close>Close</button>
+</dialog>
+
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title" tabindex="-1" autofocus>For grown-ups</h2>
+  <h3>Put it on the home screen</h3>
+  <p><b>iPad:</b> open this page in Safari, tap Share, then Add to Home Screen. It is added as My Games, which holds every game.</p>
+  <p><b>Android:</b> open this page in Chrome, tap the three dots, then Add to home screen or Install.</p>
+  <p id="offline">Pictures are being saved so the game works offline.</p>
+  <h3>My kitchen</h3>
+  <p>There are no wrong answers. Pick something to make and who it is for, then mix it, cook it and decorate it. Spread icing and shake sprinkles with a finger. Drag toppings on, or tap them. To take one off, drag it away from the board. The arrow goes on to the party, where she blows out the candles and it all gets eaten.</p>
+  <p>Everything made is kept on the shelf, where it can be opened and changed.</p>
+  <h3>Birthday orders</h3>
+  <p>Each friend asks for something, shown in pictures at the top. Tap the pictures to hear it again. There are three stars for each friend, and each star asks for more. Extra decorations are fine, as long as the friend gets what they asked for.</p>
+  <h3>Food</h3>
+  <p>There are no nuts, and the pizza toppings have no meat.</p>
+  <h3>Made here</h3>
+  <p id="none">There is nothing yet.</p>
+  <ul id="made"></ul>
+  <h3>The voice</h3>
+  <p>It says what to do and the name of each thing, using the voice built into this device. If you hear sounds but no words, turn on a spoken English voice in the device's settings.</p>
+  <h3>Privacy</h3>
+  <p>There are no ads, accounts or tracking. Stars and the shelf are kept only on this device, so clearing the browser's data deletes them. To keep something for good, save it as an image.</p>
+  <p><a href="https://github.com/Anonmouse213/games-for-child/blob/main/colour-tile/CREDITS.md" target="_blank" rel="noopener">Picture credits</a></p>
+  <button class="big" data-close>Close</button>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+</body>
+</html>

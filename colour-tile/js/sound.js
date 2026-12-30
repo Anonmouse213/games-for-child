@@ -17,7 +17,7 @@ export function wake() {
   } catch { ctx = null; }
 }
 
-function note(freq, at = 0, length = 0.14, volume = 0.16, type = 'sine', slide = 1) {
+export function note(freq, at = 0, length = 0.14, volume = 0.16, type = 'sine', slide = 1) {
   if (muted || !ctx || ctx.state !== 'running') return;
   const t = ctx.currentTime + at;
   const osc = ctx.createOscillator(), gain = ctx.createGain();

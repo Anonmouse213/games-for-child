@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- The picture for the games page. To draw it again, serve the whole site on this computer, then
+     chrome --headless=new --window-size=900,900 --screenshot=cover.png http://127.0.0.1:8124/cakes/tools/cover.html
+     and save cover.png as ../cover.webp, 900 by 900. -->
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 900px; height: 900px; overflow: hidden; background: #ffe3ea radial-gradient(#fff 0 14px, transparent 15px) 0 0 / 90px 90px; }
+  svg { position: absolute; width: 1010px; height: 1010px; left: -55px; top: -105px; }
+</style>
+<script type="module">
+  import { foodSvg } from '../js/draw.js';
+  import { SAMPLES } from '../js/samples.js';
+  document.body.innerHTML = foodSvg(SAMPLES.get('cake'), { lit: true });
+</script>
