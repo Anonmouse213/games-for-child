@@ -1,0 +1,76 @@
+/* Loaded after ../colour-tile/style.css, which has the colours, buttons, gallery and dialogs. */
+
+/* The name is written on dots, joined by a line. */
+.wordmark { gap: .5em; font-size: clamp(.95rem, calc((100vw - 110px) / 12.6), 2.3rem); }
+.wordmark b { position: relative; display: flex; gap: .12em; }
+.wordmark b::before { content: ""; position: absolute; left: .6em; right: .6em; top: 50%; height: .16em; margin-top: -.08em; background: var(--ink); }
+.wordmark b span:nth-child(n) { position: relative; margin: 0; border-radius: 50%; }
+
+.tab { justify-content: center; min-height: 56px; padding: 10px 4px 6px; font-weight: 800; font-size: clamp(1.15rem, 5vw, 1.6rem); white-space: nowrap; }
+
+/* ---- choosing a picture ---- */
+.pic .mini { display: block; width: 100%; height: 100%; padding: 9%; fill: var(--ink); stroke: none; transition: transform .16s; }
+.pic:active .mini { transform: scale(.93); }
+.pic img { object-fit: contain; padding: 7%; }
+
+/* ---- playing ---- */
+#play { overflow: hidden; }
+.stage { margin: 2px 12px 12px; display: grid; place-items: center; container-type: size; }
+.page { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); background: #fff; border-radius: 14px; box-shadow: 0 5px 0 var(--lip); }
+.page > svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; transition: opacity .4s; }
+.lines path, .string { fill: none; stroke: var(--coral); stroke-width: 17; }
+.lines path { stroke-dasharray: 1 2; animation: draw .3s ease-out; }
+.string { opacity: .45; }
+.dot { outline: none; transition: transform .2s; }
+.dot > * { stroke: none; }
+.dot text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; transition: opacity .15s; }
+.dot .disc { fill: var(--ink); transition: fill .15s; }
+.dot .glow { fill: var(--lit); opacity: 0; }
+.dot.next .disc { fill: var(--lit); }
+.dot.next text { fill: var(--ink); }
+.dot.next .glow { opacity: .5; animation: glow 1s infinite alternate ease-in-out; }
+.dot:focus-visible .disc { stroke: var(--coral); stroke-width: 12; }
+.dot.joined { transform: scale(.4); }
+.dot.joined .disc { fill: var(--coral); }
+.dot.joined text { opacity: 0; }
+.dot.wiggle { animation: wiggle .5s; }
+
+/* The row of numbers or letters, and what takes its place at the end. */
+.under { display: grid; align-items: center; background: var(--pool); }
+.under > * { grid-area: 1 / 1; }
+.strip { display: grid; justify-content: center; gap: 6px; padding: 12px 12px calc(var(--safe-b) + 14px); --side: min(48px, calc((100vw - 24px - 6px * (var(--across) - 1)) / var(--across))); grid-template-columns: repeat(var(--across), var(--side)); }
+.strip button { height: calc(var(--side) * var(--tall, 1)); padding-top: .12em; border-radius: 8px; background: #ffffff8c; font-weight: 700; font-size: calc(var(--side) * .56); line-height: 1; }
+.strip .joined { background: var(--coral); }
+.strip .next { background: var(--lit); outline: 3px solid var(--ink); }
+.strip[data-set=ten] { --across: 5; }
+.strip[data-set=twenty] { --across: 10; --tall: 1.2; }
+.strip[data-set=capitals], .strip[data-set=small] { --across: 9; }
+.cheer { visibility: hidden; }
+.cheer .big { display: flex; align-items: center; gap: 9px; }
+.cheer svg { width: 28px; height: 28px; margin-top: -4px; }
+.won .cheer { visibility: visible; }
+.won .strip { visibility: hidden; }
+
+.won .page > svg { opacity: 0; pointer-events: none; }
+.reveal { inset: 0; width: 100%; height: 100%; overflow: visible; animation-duration: .4s; }
+.reveal img { inset: auto; }
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .stage { margin: 4px 24px 20px; }
+  .strip { gap: 8px; --side: min(60px, calc((100vw - 48px - 8px * (var(--across) - 1)) / var(--across))); }
+  .strip[data-set=ten] { --across: 10; }
+  .strip[data-set=twenty] { --tall: 1; }
+  .strip[data-set=capitals], .strip[data-set=small] { --across: 13; --side: min(50px, calc((100vw - 48px - 96px) / 13)); }
+}
+/* Phones on their side: the row goes to the right of the dots. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .stage { margin-bottom: calc(var(--safe-b) + 14px); }
+  .under { width: 250px; background: none; }
+  .strip { padding: 0 12px 10px 0; --side: 40px; }
+  .strip[data-set=twenty] { --across: 5; --tall: 1; }
+  .strip[data-set=capitals], .strip[data-set=small] { --across: 6; --side: 34px; }
+}
+
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes glow { from { transform: scale(.72); } }
+@keyframes wiggle { 20% { transform: rotate(-16deg) scale(1.15); } 50% { transform: rotate(16deg) scale(1.15); } 75% { transform: rotate(-9deg); } }

@@ -88,3 +88,14 @@ for a moment. All the letters, numbers and pictures come up before any comes rou
 It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's letter shapes and voice, so check
 it too after changing those. `pairs/js/cards.js` holds what is on the cards, `pairs/js/app.js` plays the game, and
 `python pairs/tools/cover.py` draws the picture for the games page.
+
+## Dot to Dot
+
+Join the dots in order and a character appears. There are 76 pictures in four kinds: numbers to 10, numbers to 20, capital
+letters and small letters. Drag from dot to dot or tap each one. Every number or letter is said out loud, and the next
+dot glows after two wrong ones or a long pause.
+
+It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after
+changing those. `python dots/tools/outlines.py REVIEW` makes `dots/pictures.json` from the characters and puts sheets of
+every puzzle in the `REVIEW` folder to look at. It needs Pillow and numpy. `dots/js/page.js` draws the dots and follows
+the finger, and `python dots/tools/cover.py` draws the picture for the games page.

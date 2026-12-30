@@ -2,5 +2,6 @@
   { "name": "Colour Tile", "folder": "colour-tile" },
   { "name": "Jigsaw", "folder": "jigsaw" },
   { "name": "Tracing", "folder": "tracing" },
-  { "name": "Pairs", "folder": "pairs" }
+  { "name": "Pairs", "folder": "pairs" },
+  { "name": "Dot to Dot", "folder": "dots" }
 ]
