@@ -119,3 +119,12 @@ A wrong tap says what was tapped. With the sound off, or no voice on the device,
 It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice and letter words, so check
 it too after changing those. `find/js/scenes.js` holds the scenes and what is in them, and `python find/tools/cover.py`
 draws the picture for the games page.
+
+## Feed the Animals
+
+Give each of the 12 animals exactly as much food as it asks for, by dragging or tapping. The voice counts along.
+Each has three stars: places to fill, up to 5; then deciding when there is enough, up to 9; then adding, such as 3 and 2 more.
+
+It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after
+changing those. `feed/js/animals.js` holds the animals and how much they ask for, `feed/js/table.js` handles moving the
+food, `feed/img` holds the food, drawn for this game, and `feed/tools/cover.html` is the picture for the games page.

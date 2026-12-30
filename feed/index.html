@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Feed the Animals</title>
+<meta name="description" content="Give each animal exactly as much food as it asks for. Free, with no ads and no tracking.">
+<meta name="theme-color" content="#a9dfe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- Adding any game to the home screen installs the whole My Games app. -->
+<meta name="apple-mobile-web-app-title" content="My Games">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="preload" href="../colour-tile/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The shared look comes from Colour Tile; style.css adds what only this game has. -->
+<link rel="stylesheet" href="../colour-tile/style.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700M17.500 2.500v4.300h-4.300"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5.500L19.500 6.500"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.500C5 15.500 2.800 12 2.800 8.600 2.800 5.800 5 4 7.400 4 9.400 4 11.200 5.200 12 7 12.800 5.200 14.600 4 16.600 4 19 4 21.200 5.800 21.200 8.600 21.200 12 19 15.500 12 20.500Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.9-4.7 4.500 1.2 6.400L12 17.400l-5.700 3.100 1.200-6.400L2.800 9.600l6.400-.9z"/></symbol>
+</svg>
+
+<main id="gallery">
+  <header class="masthead">
+    <div class="title">
+      <a class="key" id="home" href="../" aria-label="All games"><svg aria-hidden="true"><use href="#i-home"/></svg></a>
+      <h1 class="wordmark" aria-label="Feed the Animals"></h1>
+    </div>
+  </header>
+  <div class="wall" id="wall"></div>
+  <footer><button class="plain" id="grownups">For grown-ups</button></footer>
+</main>
+
+<section id="play" hidden aria-label="Feed the Animals">
+  <header class="bar">
+    <button class="key" id="back" aria-label="Back to all animals"><svg><use href="#i-back"/></svg></button>
+    <div class="stars" id="stars" role="img"></div>
+    <button class="key" id="sound" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+  </header>
+  <div class="stage">
+    <div class="table">
+      <button id="ask" aria-label="Ask again"><img id="animal" alt="" draggable="false"></button>
+      <div class="side">
+        <div id="wants" role="img"></div>
+        <div id="pips" aria-hidden="true"></div>
+        <button id="done" aria-label="That is enough"><svg><use href="#i-tick"/></svg></button>
+      </div>
+    </div>
+    <div class="plate" id="plate"></div>
+  </div>
+  <div class="under" id="below">
+    <div class="foods" id="tray"></div>
+    <div class="after">
+      <button class="big" id="next"><svg aria-hidden="true"><use href="#i-next"/></svg><span>Next animal</span></button>
+      <button class="big quiet" id="again"><svg aria-hidden="true"><use href="#i-again"/></svg><span>Again</span></button>
+    </div>
+  </div>
+</section>
+
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title" tabindex="-1" autofocus>For grown-ups</h2>
+  <h3>Put it on the home screen</h3>
+  <p><b>iPad:</b> open this page in Safari, tap Share, then Add to Home Screen. It is added as My Games, which holds every game.</p>
+  <p><b>Android:</b> open this page in Chrome, tap the three dots, then Add to home screen or Install.</p>
+  <p id="offline">Pictures are being saved so the game works offline.</p>
+  <h3>How it works</h3>
+  <p>Each animal asks for some food. Drag it to the animal, or tap it, and the voice counts along. To take some back, drag it down or tap it. Tap the animal to hear what it wants again.</p>
+  <p>Each animal has three stars, and each star is harder. First there is a place on the plate for each thing, up to 5. Then the plate is empty, and your child decides when there is enough, up to 9, and taps the green tick. Then the animal asks for some and some more, such as 3 and 2 more, so the two have to be added.</p>
+  <h3>If it gets too hard</h3>
+  <p>After two wrong tries or a long pause, the plate shows how many are wanted.</p>
+  <h3>The voice</h3>
+  <p>It uses the voice built into this device. The number wanted is always shown too, so the game can be played with the sound off. If you hear sounds but no words, turn on a spoken English voice in the device's settings.</p>
+  <h3>Privacy</h3>
+  <p>There are no ads, accounts or tracking. Stars are saved only on this device.</p>
+  <p><a href="https://github.com/Anonmouse213/games-for-child/blob/main/colour-tile/CREDITS.md" target="_blank" rel="noopener">Picture credits</a></p>
+  <button class="big" data-close>Close</button>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+</body>
+</html>
