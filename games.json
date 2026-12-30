@@ -4,5 +4,6 @@
   { "name": "Tracing", "folder": "tracing" },
   { "name": "Pairs", "folder": "pairs" },
   { "name": "Dot to Dot", "folder": "dots" },
-  { "name": "First Words", "folder": "words" }
+  { "name": "First Words", "folder": "words" },
+  { "name": "Listen and Find", "folder": "find" }
 ]

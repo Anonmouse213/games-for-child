@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Listen and Find</title>
+<meta name="description" content="Listen to what to look for, then find it in the scene. Free, with no ads and no tracking.">
+<meta name="theme-color" content="#a9dfe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- Adding any game to the home screen installs the whole My Games app. -->
+<meta name="apple-mobile-web-app-title" content="My Games">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="preload" href="../colour-tile/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The shared look comes from Colour Tile; style.css adds what only this game has. -->
+<link rel="stylesheet" href="../colour-tile/style.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700M17.500 2.500v4.300h-4.300"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 9.500a6 6 0 0 1 12 0c0 4.500-4.500 5-4.500 8.500a3 3 0 0 1-5.800 1M9.500 10a2.500 2.500 0 0 1 5 0c0 1.800-2.500 1.700-2.500 3.600"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.9-4.7 4.500 1.2 6.400L12 17.400l-5.700 3.100 1.200-6.400L2.800 9.600l6.400-.9z"/></symbol>
+</svg>
+
+<main id="gallery">
+  <header class="masthead">
+    <div class="title">
+      <a class="key" id="home" href="../" aria-label="All games"><svg aria-hidden="true"><use href="#i-home"/></svg></a>
+      <h1 class="wordmark" aria-label="Listen and Find"></h1>
+    </div>
+  </header>
+  <div class="wall" id="wall"></div>
+  <footer><button class="plain" id="grownups">For grown-ups</button></footer>
+</main>
+
+<section id="play" hidden aria-label="Listen and Find">
+  <header class="bar">
+    <button class="key" id="back" aria-label="Back to all scenes"><svg><use href="#i-back"/></svg></button>
+    <div class="stars" id="stars" role="img"></div>
+    <button class="key" id="sound" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+  </header>
+  <div class="stage scene" id="scene"></div>
+  <div class="under">
+    <div class="listen">
+      <button class="key" id="ear" aria-label="Hear it again"><svg><use href="#i-ear"/></svg></button>
+      <div id="word" aria-live="polite"></div>
+      <div id="pips" aria-hidden="true"></div>
+    </div>
+    <div class="after">
+      <button class="big" id="next"><svg aria-hidden="true"><use href="#i-next"/></svg><span>Next scene</span></button>
+      <button class="big quiet" id="again"><svg aria-hidden="true"><use href="#i-again"/></svg><span>Again</span></button>
+    </div>
+  </div>
+</section>
+
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title" tabindex="-1" autofocus>For grown-ups</h2>
+  <h3>Put it on the home screen</h3>
+  <p><b>iPad:</b> open this page in Safari, tap Share, then Add to Home Screen. It is added as My Games, which holds every game.</p>
+  <p><b>Android:</b> open this page in Chrome, tap the three dots, then Add to home screen or Install.</p>
+  <p id="offline">Pictures are being saved so the game works offline.</p>
+  <h3>How it works</h3>
+  <p>Listen to what to look for, then tap it. Tap the ear to hear it again.</p>
+  <p>There are nine scenes: the farm, the sea, the jungle, the woods, space, colours and shapes, numbers, capital letters and small letters. What is in them changes each time.</p>
+  <p>Each scene has three stars, and each star is harder. First there are 7 things to look through, then 10, and then 12 with two things to remember at once.</p>
+  <h3>If it gets too hard</h3>
+  <p>After a wrong tap, the voice says what was tapped and asks again. After two wrong taps or a long pause, the right one lights up.</p>
+  <h3>The voice</h3>
+  <p>It uses the voice built into this device. With the sound off, or if there is no voice, the word is written down instead. If you hear sounds but no words, turn on a spoken English voice in the device's settings.</p>
+  <h3>Privacy</h3>
+  <p>There are no ads, accounts or tracking. Stars are saved only on this device.</p>
+  <p><a href="https://github.com/Anonmouse213/games-for-child/blob/main/colour-tile/CREDITS.md" target="_blank" rel="noopener">Picture credits</a></p>
+  <button class="big" data-close>Close</button>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+</body>
+</html>
