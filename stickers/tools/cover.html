@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- The picture for the games page. To draw it again, from this folder:
+     chrome --headless=new --window-size=900,900 --screenshot=cover.png cover.html
+     then save cover.png as ../cover.webp, 900 by 900. -->
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 900px; height: 900px; position: relative; overflow: hidden; }
+  img { position: absolute; }
+  .peel { filter: drop-shadow(0 0 0 #fff) drop-shadow(9px 0 0 #fff) drop-shadow(-9px 0 0 #fff) drop-shadow(0 9px 0 #fff) drop-shadow(0 -9px 0 #fff) drop-shadow(0 8px 8px #1d2b5355); }
+</style>
+<img src="../img/bg-meadow.svg" style="width:900px">
+<img class="peel" src="../img/rainbow.svg" style="width:440px;left:50px;top:40px;transform:rotate(-6deg)">
+<img class="peel" src="../../colour-tile/img/c-rocket-hero.webp" style="width:250px;left:590px;top:60px">
+<img class="peel" src="../../colour-tile/img/c-unicorn-hero.webp" style="width:470px;left:30px;top:390px">
+<img class="peel" src="../img/crown.svg" style="width:170px;left:560px;top:345px;transform:rotate(7deg);z-index:1">
+<img class="peel" src="../../colour-tile/img/c-panda-hero.webp" style="width:400px;left:455px;top:440px">
