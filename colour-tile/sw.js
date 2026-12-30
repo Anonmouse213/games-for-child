@@ -1,7 +1,7 @@
 // Lets the game open and play with no internet.
 // The game itself: newest version when online, saved copy when not.
 // Pictures and font: saved copy first. If a picture is redrawn under the same name,
-// raise PICTURES so devices fetch it again.
+// raise PICTURES, here and in jigsaw/sw.js, so devices fetch it again.
 
 const GAME = 'colour-tile-game';
 const PICTURES = 'colour-tile-pictures-1';

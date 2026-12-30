@@ -11,6 +11,16 @@ The first page shows every game as a big picture tile. To install it as an app c
 
 It works offline. A game's pictures are saved about a minute after it is first opened.
 
+## Run it on a computer
+
+There is no build step for the games. From this folder:
+
+```
+python -m http.server 8123
+```
+
+Then open http://localhost:8123/.
+
 ## Add a game
 
 1. Make a folder with the game's `index.html`, and link `../manifest.webmanifest` so it belongs to the same app.
@@ -25,16 +35,6 @@ It works offline. A game's pictures are saved about a minute after it is first o
 
 A colour-by-number game. Pick a numbered colour, its tiles light up, and tap or drag to fill them in.
 There are 315 pictures (cartoon characters, animals and outdoor scenes), each in four sizes.
-
-### Run it on a computer
-
-There is no build step for the game itself. From this folder:
-
-```
-python -m http.server 8123
-```
-
-Then open http://localhost:8123/.
 
 ### Add pictures
 
@@ -56,3 +56,23 @@ This needs Python with Pillow and numpy. `WORK` is any folder outside the repo.
 Characters are Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT licence). Photos are CC0 or
 public domain, from iNaturalist and Openverse. See [CREDITS.md](colour-tile/CREDITS.md). The Grandstander font is under
 the [Open Font Licence](colour-tile/fonts/LICENSE.txt).
+
+## Jigsaw
+
+Drag the pieces onto the board and they snap into place. It uses Colour Tile's 315 pictures, each cut into 4, 9, 25 or 49
+pieces. A piece dropped in the wrong place goes back to the others, and after two wrong tries its place lights up.
+
+It also uses Colour Tile's `style.css`, font, sounds and confetti, so check both games after changing those.
+`jigsaw/js/cut.js` makes the piece shapes, `jigsaw/js/table.js` handles the board and dragging, and
+`python jigsaw/tools/cover.py` draws the picture for the games page.
+
+## Tracing
+
+Trace the numbers 0 to 10, capital letters and small letters with a finger, in the order and direction they are written.
+Each has three stars, and each star gives less help: arrows, then just the path, then just dots. Numbers come with things
+to count, and letters with a picture. The device's own voice says them out loud.
+
+It uses Colour Tile's characters, `style.css`, font, sounds and confetti, so check it too after changing those.
+`tracing/js/glyphs.js` holds the shape of every number and letter as SVG paths, which is the place to change one to match
+a school's style. `tracing/js/board.js` handles the paper and following the finger, and `python tracing/tools/cover.py`
+draws the picture for the games page.
