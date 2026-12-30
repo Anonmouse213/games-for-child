@@ -1,0 +1,64 @@
+/* Loaded after ../colour-tile/style.css, which has the colours, buttons, gallery and dialogs. */
+
+/* The name is written in the game's own letters, with dots to trace. */
+.wordmark { gap: .05em; font-size: clamp(1.7rem, calc((100vw - 120px) / 6), 3.6rem); }
+.wordmark span { width: auto; height: auto; padding: 0; background: none; box-shadow: none; color: var(--c); }
+.wordmark span:nth-child(6) { margin-right: 0; }
+.wordmark svg { display: block; height: 1.5em; }
+.dots { stroke: #fff; }
+
+.tab { padding: 13px 6px 11px; }
+.tab svg, .word svg { display: block; height: calc(var(--high) * var(--tall)); stroke-width: 11; }
+.tab svg { --high: 27px; }
+
+.wall { grid-template-columns: repeat(auto-fill, minmax(min(26vw, 150px), 1fr)); }
+
+.pic { padding: 9% 9% 25%; color: #c3d8e2; background: #fff; }
+.pic.done { color: var(--c); }
+.pic > svg { display: block; width: 100%; height: 100%; transition: transform .16s; pointer-events: none; }
+.pic:active > svg { transform: scale(.9); }
+.stars { flex: 1; display: flex; justify-content: center; gap: 4px; }
+.stars svg { width: 38px; height: 38px; fill: #fff; stroke: #9cc3cd; stroke-width: 2; }
+.stars svg.won { fill: var(--lit); stroke: var(--ink); }
+.stars svg.new { animation: win .7s; }
+.pic .stars { position: absolute; left: 0; right: 0; bottom: 5%; gap: 2%; }
+.pic .stars svg { width: 20%; height: auto; aspect-ratio: 1; }
+
+#play { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.stage { margin: 0 12px 12px; background: #fff; border-radius: 12px; overflow: hidden; }
+
+.friend { background: var(--pool); padding: 12px 12px calc(var(--safe-b) + 18px); display: grid; gap: 12px; justify-items: center; }
+#friend { display: flex; align-items: center; justify-content: center; gap: 16px; height: 108px; max-width: 100%; }
+.pictures { display: grid; grid-template-columns: repeat(var(--across, 1), auto); gap: 3px; }
+.pictures img { display: block; width: var(--each, 104px); height: var(--each, 104px); object-fit: contain; pointer-events: none; }
+.pictures img.photo { border-radius: 12px; }
+.pictures.count img { opacity: .22; transition: opacity .2s; }
+.pictures.count img.counted { opacity: 1; animation: hop .5s; }
+.pictures.jump img { animation: jump 1s 2; }
+.word { --high: clamp(24px, 8.6vw, 38px); }
+.word .bold { stroke: #d8432c; stroke-width: 15; }
+.after { display: flex; gap: 12px; }
+.after.wait { visibility: hidden; }
+.after .big { display: flex; align-items: center; gap: 9px; padding: .7rem 1.15rem .6rem; white-space: nowrap; }
+.after svg { width: 28px; height: 28px; margin-top: -4px; }
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .stage { margin: 0 20px 20px; }
+  .stars svg { width: 50px; height: 50px; }
+  #friend { height: 150px; gap: 26px; }
+  .pictures img { width: calc(var(--each, 104px) * 1.4); height: calc(var(--each, 104px) * 1.4); }
+  .word { --high: 54px; }
+}
+/* Phones on their side: the picture goes to the right of the paper. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 270px; }
+  .stage { margin-right: 0; }
+  .friend { background: none; align-content: center; padding-top: 0; }
+  #friend { flex-direction: column; height: auto; gap: 8px; }
+  .word { --high: 27px; }
+  .after { gap: 8px; }
+  .after .big { padding: .6rem .8rem .5rem; font-size: 1rem; }
+  .after svg { width: 22px; height: 22px; }
+}
+
+@keyframes win { 0% { transform: scale(0) rotate(-120deg); } 60% { transform: scale(1.5) rotate(12deg); } }

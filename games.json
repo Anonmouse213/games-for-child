@@ -1,3 +1,5 @@
 [
-  { "name": "Colour Tile", "folder": "colour-tile" }
+  { "name": "Colour Tile", "folder": "colour-tile" },
+  { "name": "Jigsaw", "folder": "jigsaw" },
+  { "name": "Tracing", "folder": "tracing" }
 ]

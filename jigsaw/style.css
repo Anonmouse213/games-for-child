@@ -1,0 +1,38 @@
+/* Loaded after ../colour-tile/style.css, which has the colours, buttons, gallery and dialogs. */
+
+/* The name is made of joined-up jigsaw pieces. */
+.wordmark { gap: 0; font-size: clamp(1.1rem, calc((100vw - 110px) / 8.6), 2.7rem); }
+.wordmark span { position: relative; border-radius: .1em; background: var(--c); box-shadow: 0 .1em 0 #1d2b5338; }
+.wordmark span:nth-child(6) { margin-right: 0; }
+.wordmark span:not(:last-child) { z-index: 1; }
+.wordmark span:not(:last-child)::after {
+  content: ""; position: absolute; left: calc(100% - .08em); top: 50%; width: .36em; height: .36em; margin-top: -.18em;
+  border-radius: 50%; background: var(--c);
+}
+.wordmark span:nth-child(1) { z-index: 6; }
+.wordmark span:nth-child(2) { z-index: 5; }
+.wordmark span:nth-child(3) { z-index: 4; }
+.wordmark span:nth-child(4) { z-index: 3; }
+.wordmark span:nth-child(5) { z-index: 2; }
+
+.size canvas { image-rendering: auto; }
+
+/* table.js sets the rows and columns: pieces go under the board, or beside it on a wide screen. */
+#play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.table { display: grid; min-height: 0; overflow: hidden; }
+.pieces {
+  display: grid; place-content: center; min-width: 0; min-height: 0;
+  padding: 8px 8px calc(var(--safe-b) + 8px); background: var(--pool);
+  overflow: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: none;
+}
+.pieces::-webkit-scrollbar { display: none; }
+.pieces[data-scroll=x] { grid-auto-flow: column; justify-content: start; overflow-x: auto; touch-action: pan-x; }
+.pieces[data-scroll=y] { align-content: start; overflow-y: auto; touch-action: pan-y; }
+.piece { display: block; width: 100%; height: 100%; cursor: grab; touch-action: inherit; filter: drop-shadow(0 3px 0 #1d2b5333); }
+.piece.held { opacity: 0; }
+
+#hand { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+#hand canvas { position: absolute; left: 0; top: 0; filter: drop-shadow(0 9px 5px #1d2b5366); }
+
+.cheer { display: flex; flex-direction: column; justify-content: center; width: auto; align-self: stretch; }
+#sorry { font-weight: 700; font-size: 1.2rem; }
