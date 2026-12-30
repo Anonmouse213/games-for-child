@@ -128,3 +128,15 @@ Each has three stars: places to fill, up to 5; then deciding when there is enoug
 It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after
 changing those. `feed/js/animals.js` holds the animals and how much they ask for, `feed/js/table.js` handles moving the
 food, `feed/img` holds the food, drawn for this game, and `feed/tools/cover.html` is the picture for the games page.
+
+## Sticker Scenes
+
+Pick one of eight backgrounds and add stickers to it, by dragging or tapping. Two fingers, or the buttons, make a sticker
+bigger, smaller or turn it. There are no wrong answers. Each picture is saved on the device as it is made, and the
+grown-ups page can save one as an image or delete it.
+
+It uses Colour Tile's characters, `style.css`, font, sounds and confetti, Tracing's voice, and the food from Feed the
+Animals, so check it too after changing those. `stickers/js/things.js` lists the backgrounds and stickers,
+`stickers/js/scene.js` handles the picture, `stickers/js/tray.js` the stickers to choose from, `stickers/img` holds the
+backgrounds and other stickers, drawn for this game, and `stickers/tools/cover.html` is the picture for the games page.
+Taking a sticker out of `things.js` also takes it out of pictures already made.

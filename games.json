@@ -6,5 +6,6 @@
   { "name": "Dot to Dot", "folder": "dots" },
   { "name": "First Words", "folder": "words" },
   { "name": "Listen and Find", "folder": "find" },
-  { "name": "Feed the Animals", "folder": "feed" }
+  { "name": "Feed the Animals", "folder": "feed" },
+  { "name": "Sticker Scenes", "folder": "stickers" }
 ]
