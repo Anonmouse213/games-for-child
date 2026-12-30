@@ -1,0 +1,76 @@
+/* Loaded after ../colour-tile/style.css, which has the colours, buttons, gallery and dialogs. */
+
+.wordmark { font-size: clamp(1.4rem, calc((100vw - 130px) / 7), 2.7rem); }
+.wordmark span:nth-child(odd) { rotate: -4deg; }
+.wordmark span:nth-child(even) { rotate: 4deg; }
+
+.tab { flex-direction: row; justify-content: center; gap: 5px; padding: 9px 6px 8px; }
+.tab .face { width: 42px; height: 42px; }
+
+/* ---- the two sides of a card ---- */
+[data-set=pictures] { --back: #ff8d7a; --back-lip: #c9604f; }
+[data-set=letters] { --back: #7cc3f5; --back-lip: #4a8fc0; }
+[data-set=numbers] { --back: #8fdc9b; --back-lip: #57a866; }
+.back, .face { display: grid; place-items: center; overflow: hidden; border-radius: 13%; }
+.back { background: var(--back); }
+.back svg { width: 52%; height: 52%; fill: #ffffff80; stroke: none; }
+.face { background: #fff; box-shadow: inset 0 0 0 2px #1d2b531f; }
+.face > img { width: 92%; height: 92%; object-fit: contain; pointer-events: none; }
+.face > svg { width: 82%; height: 82%; }
+.face .dots { display: none; }
+.face .line { stroke: var(--ink); }
+/* Lines for the top, middle and bottom of the letters, placed to match drawing() in tracing/js/glyphs.js. */
+.paper {
+  width: 100%; height: 100%; display: grid; place-items: center;
+  background:
+    linear-gradient(#cfe5ec, #cfe5ec) 0 34.4% / 100% 2px no-repeat,
+    linear-gradient(#ff9d8c, #ff9d8c) 0 68.3% / 100% 2px no-repeat;
+}
+.paper svg { width: 86%; height: 86%; }
+.count { width: 90%; height: 90%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.count > span { display: flex; justify-content: center; width: 100%; height: calc(100% / var(--wide)); }
+.count img { width: calc(100% / var(--wide)); height: 100%; object-fit: contain; pointer-events: none; }
+
+/* ---- choosing a game ---- */
+.wall { grid-template-columns: repeat(3, 1fr); max-width: 860px; }
+.pic { padding: 9%; background: var(--shallow); }
+.mini { height: 100%; display: grid; place-content: center; gap: 4px; grid-template-columns: repeat(var(--across), calc((100% - 4px * (var(--most) - 1)) / var(--most))); }
+.mini > * { aspect-ratio: 1; }
+.mini .face { box-shadow: inset 0 0 0 1px #1d2b5333; }
+.pic:active .mini { transform: scale(.94); }
+
+/* ---- playing ---- */
+/* Turning cards reach past the edge for a moment. Without the overflow rule a phone would zoom out to fit them. */
+#play { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow: hidden; }
+.stage { margin: 4px 14px; display: grid; place-items: center; }
+#board { position: static; width: auto; height: auto; display: grid; gap: var(--gap); grid-template-columns: repeat(var(--across), var(--side)); touch-action: none; }
+.card { width: var(--side); height: var(--side); perspective: 700px; touch-action: none; animation: dealt .35s calc(var(--i) * 35ms) backwards; }
+.turn { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .34s; pointer-events: none; }
+.turn > * { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.turn .back { box-shadow: 0 5px 0 var(--back-lip); }
+.turn .face { transform: rotateY(180deg); box-shadow: 0 5px 0 var(--lip); }
+.card.up .turn, .peek .turn { transform: rotateY(180deg); }
+.card.done .face { background: #fff3b8; box-shadow: 0 5px 0 #e3bd33; }
+.card.hop { animation: hop .5s; }
+.card.wiggle { animation: wiggle .8s 2; }
+.party .card { animation: hop .5s calc(var(--i) * 45ms) 2; }
+#peek:disabled { opacity: .45; }
+
+.after { display: flex; justify-content: center; gap: 14px; padding: 12px 14px calc(var(--safe-b) + 18px); }
+.after.wait { visibility: hidden; }
+.after .big { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.after svg { width: 28px; height: 28px; margin-top: -4px; }
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .tab .face { width: 54px; height: 54px; }
+  .stage { margin: 6px 24px; }
+}
+/* Phones on their side: the buttons go to the right of the cards. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  .stage { margin-bottom: calc(var(--safe-b) + 10px); }
+  .after { flex-direction: column; padding: 0 14px 0 0; }
+}
+
+@keyframes dealt { from { opacity: 0; transform: translateY(-30px) rotate(-8deg); } }
+@keyframes wiggle { 20% { transform: rotate(-7deg); } 45% { transform: rotate(7deg); } 70% { transform: rotate(-4deg); } }

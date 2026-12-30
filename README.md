@@ -76,3 +76,13 @@ It uses Colour Tile's characters, `style.css`, font, sounds and confetti, so che
 `tracing/js/glyphs.js` holds the shape of every number and letter as SVG paths, which is the place to change one to match
 a school's style. `tracing/js/board.js` handles the paper and following the finger, and `python tracing/tools/cover.py`
 draws the picture for the games page.
+
+## Pairs
+
+Turn over two cards at a time to find the ones that go together, with 4 to 20 cards. There are three kinds: two pictures
+the same, a capital with its small letter, and a number with that many things to count. The eye button shows every card
+for a moment. All the letters, numbers and pictures come up before any comes round again.
+
+It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's letter shapes and voice, so check
+it too after changing those. `pairs/js/cards.js` holds what is on the cards, `pairs/js/app.js` plays the game, and
+`python pairs/tools/cover.py` draws the picture for the games page.

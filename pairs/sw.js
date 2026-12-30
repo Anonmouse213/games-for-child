@@ -1,0 +1,65 @@
+// Lets the game open and play with no internet.
+// The game itself: newest version when online, saved copy when not.
+// Pictures and font: saved copy first.
+
+const GAME = 'pairs-game';
+// Shared with Colour Tile so each picture is saved once. Keep the same as in colour-tile/sw.js.
+const PICTURES = 'colour-tile-pictures-1';
+const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/cards.js', 'js/saved.js',
+  '../colour-tile/style.css', '../colour-tile/fonts/grandstander.woff2',
+  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js',
+  '../tracing/js/glyphs.js', '../tracing/js/voice.js', '../icons/icon-192.png'];
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(GAME).then((cache) => cache.addAll(FILES)));
+});
+
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+
+const isPicture = (url) => /\/(img|thumb|fonts|icons)\//.test(url.pathname);
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  e.respondWith(isPicture(url) ? savedFirst(e.request) : newestFirst(e.request));
+});
+
+async function savedFirst(request) {
+  const found = await caches.match(request);
+  if (found) return found;
+  const res = await fetch(request);
+  if (res.ok) (await caches.open(PICTURES)).put(request, res.clone());
+  return res;
+}
+
+async function newestFirst(request) {
+  const cache = await caches.open(GAME);
+  // One copy per page, whatever follows the ? in a shared link, so an old copy is never picked.
+  const page = request.url.split(/[?#]/)[0];
+  const saved = await cache.match(page);
+  const fresh = fetch(request).then((res) => {
+    if (res.ok) cache.put(page, res.clone());
+    return res;
+  });
+  if (!saved) return fresh;
+  // On a weak signal, do not keep the child waiting.
+  const slow = new Promise((done) => setTimeout(done, 3000, saved));
+  return Promise.race([fresh.catch(() => saved), slow]);
+}
+
+self.addEventListener('message', (e) => {
+  if (!e.data?.save) return;
+  e.waitUntil((async () => {
+    const cache = await caches.open(PICTURES);
+    const have = new Set((await cache.keys()).map((r) => r.url));
+    const want = e.data.save.map((path) => new URL(path, self.registration.scope).href);
+    const missing = want.filter((url) => !have.has(url));
+    let failed = 0;
+    const worker = async () => {
+      while (missing.length) await cache.add(missing.shift()).catch(() => { failed++; });
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (!failed) e.source?.postMessage('all-saved');
+  })());
+});
