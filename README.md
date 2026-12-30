@@ -109,3 +109,13 @@ The voice says each letter's name, then the whole word.
 It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after
 changing those. `words/js/words.js` holds the words and their pictures, `words/js/table.js` handles moving the letters,
 and `python words/tools/cover.py` draws the picture for the games page.
+
+## Listen and Find
+
+Hear what to look for, then tap it in the scene. There are nine scenes, and what is in them changes each time.
+Each has three stars: 7 things to look through, then 10, then 12 with two things to remember at once.
+A wrong tap says what was tapped. With the sound off, or no voice on the device, the word is written down.
+
+It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice and letter words, so check
+it too after changing those. `find/js/scenes.js` holds the scenes and what is in them, and `python find/tools/cover.py`
+draws the picture for the games page.

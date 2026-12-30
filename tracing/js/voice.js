@@ -4,6 +4,7 @@
 import { isMuted } from '../../colour-tile/js/sound.js';
 
 const speech = window.speechSynthesis;
+let spoken = false; // whether anything has ever been heard
 let current = null; // kept here because some browsers stop talking if it is thrown away
 
 function findVoice() {
@@ -18,6 +19,11 @@ export function hush() {
   speech?.cancel();
 }
 
+/** Whether to expect a voice: not when the sound is off or no voice lives on the device. */
+export const canSpeak = () => !!speech && !isMuted() && !findVoice().none;
+/** Some devices only show that they have no voice by staying quiet. */
+export const hasSpoken = () => spoken;
+
 /** Say something. Resolves when it has been said, or straight away if it cannot be. */
 export function say(text) {
   if (!speech || isMuted()) return Promise.resolve();
@@ -29,6 +35,7 @@ export function say(text) {
     words.lang = voice?.lang ?? 'en-GB';
     if (voice) words.voice = voice;
     words.rate = 0.85;
+    words.onstart = () => { spoken = true; };
     words.onend = words.onerror = done;
     setTimeout(done, 4000); // some browsers never say they have finished
     speech.speak(words);
