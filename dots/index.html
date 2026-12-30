@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Dot to Dot</title>
+<meta name="description" content="Join the dots in order, with numbers or letters, and see who appears. Free, with no ads and no tracking.">
+<meta name="theme-color" content="#a9dfe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- Adding any game to the home screen installs the whole My Games app. -->
+<meta name="apple-mobile-web-app-title" content="My Games">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="preload" href="../colour-tile/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The shared look comes from Colour Tile; style.css adds what only this game has. -->
+<link rel="stylesheet" href="../colour-tile/style.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700M17.500 2.500v4.300h-4.300"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.9-4.7 4.500 1.2 6.400L12 17.400l-5.700 3.100 1.200-6.400L2.800 9.600l6.400-.9z"/></symbol>
+</svg>
+
+<main id="gallery">
+  <header class="masthead">
+    <div class="title">
+      <a class="key" id="home" href="../" aria-label="All games"><svg aria-hidden="true"><use href="#i-home"/></svg></a>
+      <h1 class="wordmark" aria-label="Dot to Dot"></h1>
+    </div>
+    <nav class="tabs" aria-label="Numbers or letters"></nav>
+  </header>
+  <div class="wall" id="wall"></div>
+  <footer><button class="plain" id="grownups">For grown-ups</button></footer>
+</main>
+
+<section id="play" hidden aria-label="Dot to Dot">
+  <header class="bar">
+    <button class="key" id="back" aria-label="Back to all pictures"><svg><use href="#i-back"/></svg></button>
+    <div class="progress" role="progressbar" aria-label="Dots joined" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <button class="key" id="sound" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+  </header>
+  <div class="stage"><div class="page" id="page"></div></div>
+  <div class="under">
+    <div class="strip" id="strip"></div>
+    <div class="cheer" id="cheer">
+      <p id="cheer-name"></p>
+      <div>
+        <button class="big" id="next"><svg aria-hidden="true"><use href="#i-next"/></svg><span>Next</span></button>
+        <button class="big quiet" id="again"><svg aria-hidden="true"><use href="#i-again"/></svg><span>Again</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title" tabindex="-1" autofocus>For grown-ups</h2>
+  <h3>Put it on the home screen</h3>
+  <p><b>iPad:</b> open this page in Safari, tap Share, then Add to Home Screen. It is added as My Games, which holds every game.</p>
+  <p><b>Android:</b> open this page in Chrome, tap the three dots, then Add to home screen or Install.</p>
+  <p id="offline">Pictures are being saved so the game works offline.</p>
+  <h3>How it works</h3>
+  <p>Join the dots in order and the picture appears. You can drag from dot to dot, or just tap each one. The lines curve by themselves, so there is no need to be neat.</p>
+  <p>There are four kinds: numbers to 10, numbers to 20, capital letters and small letters. In each kind, the easier shapes come first.</p>
+  <h3>If it gets too hard</h3>
+  <p>The row of numbers or letters shows which one is next. Tap any of them to hear it and see its dot wiggle. After two wrong dots or a long pause, the right dot starts to glow.</p>
+  <h3>The voice</h3>
+  <p>It uses the voice built into this device. If you hear sounds but no words, turn on a spoken English voice in the device's settings.</p>
+  <h3>Privacy</h3>
+  <p>There are no ads, accounts or tracking. Stars are saved only on this device.</p>
+  <p><a href="https://github.com/Anonmouse213/games-for-child/blob/main/colour-tile/CREDITS.md" target="_blank" rel="noopener">Picture credits</a></p>
+  <button class="big" data-close>Close</button>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+</body>
+</html>
