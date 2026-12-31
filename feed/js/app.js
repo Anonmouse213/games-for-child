@@ -1,7 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
-import { hush, say } from '../../tracing/js/voice.js';
 import { ANIMALS, byName, MOST, ordersFor } from './animals.js';
 import * as saved from './saved.js';
 import { Table } from './table.js';
@@ -11,8 +10,6 @@ const COLOURS = ['#ff8d7a', '#ffd93b', '#8fdc9b', '#7cc3f5', '#c3a6f5'];
 const PATIENCE = 10000; // with nothing touched for this long, ask again, then show how many
 const icon = (name, look = '') => `<svg aria-hidden="true" class="${look}"><use href="#i-${name}"/></svg>`;
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-// Some voices never say they have finished, so do not wait long.
-const sayFor = (text, least, most) => Promise.all([Promise.race([say(text), pause(most)]), pause(least)]);
 
 let game = null; // a new one each time an animal is opened
 let stopConfetti = () => {};
@@ -87,14 +84,14 @@ function serve() {
   Object.assign(game, { order, misses: 0, waits: 0, busy: false });
   $('#wants').innerHTML = `<b>${first}</b>${more ? `<i>+</i><b class="more">${more}</b>` : ''}<img alt="" src="${game.animal.food}">`;
   $('#wants').setAttribute('aria-label', request());
-  again($('#wants'), 'hop');
   if (game.level === 0) table.showPlaces(first);
   $('#done').classList.remove('nudge');
   ask();
 }
 
-function ask(before = '') {
-  say(before + request());
+/** Point to what is wanted. */
+function ask() {
+  again($('#wants'), 'hop');
   waitThenHelp();
 }
 
@@ -120,7 +117,6 @@ function again(element, look) {
   element.classList.add(look);
 }
 
-/** Count what is on the plate out loud. */
 function changed(count) {
   const mine = game;
   sound.paint();
@@ -128,8 +124,7 @@ function changed(count) {
   mine.waits = 0;
   $('#done').classList.remove('nudge');
   $('#play').classList.toggle('some', count > 0);
-  if (mine.level === 0 && count === mine.order.total) return right(sayFor(String(count), 700, 1100));
-  if (count) say(String(count)); else hush();
+  if (mine.level === 0 && count === mine.order.total) return right(pause(700));
   waitThenHelp();
 }
 
@@ -141,11 +136,11 @@ $('#done').onclick = () => {
   sound.wrong();
   again($('#animal'), 'no');
   if (++game.misses > 1) help();
-  ask(`That's ${count}. ${count > total ? 'Too many!' : 'Not enough yet.'} `);
+  ask();
 };
 
 async function right(first) {
-  const mine = game, { animal, order } = mine, last = mine.turn === mine.orders.length - 1;
+  const mine = game, { animal } = mine, last = mine.turn === mine.orders.length - 1;
   mine.busy = table.locked = true;
   table.letGoOfAll();
   clearTimeout(mine.wait);
@@ -154,7 +149,7 @@ async function right(first) {
   await first;
   if (game !== mine) return;
   sound.colourDone();
-  await sayFor(order.more ? `${order.first} and ${order.more} makes ${order.total}!` : `${amount(order.total)}! Yum, yum!`, 900, 2600);
+  await pause(900);
   if (game !== mine) return;
   await table.eat(() => {
     const box = $('#animal').getBoundingClientRect(), side = Math.min(box.width, box.height), [x, y] = animal.mouth;
@@ -175,7 +170,6 @@ function finished(before) {
   $('#play').classList.add('won');
   $('#wants').innerHTML = icon('heart');
   drawStars(won, won > before ? won - 1 : undefined);
-  say(`The ${animal.name} is full. Thank you!`);
   again($('#animal'), 'jump');
   navigator.vibrate?.(60);
   sound.finished();
@@ -188,11 +182,10 @@ function leave() {
   game = null;
   table.close();
   stopConfetti();
-  hush();
 }
 
 $('#ask').onclick = () => {
-  if (!game.busy) return ask();
+  if (!game.busy) { sound.pick(); return ask(); }
   if ($('#play').classList.contains('won')) { sound.boing(); again($('#animal'), 'jump'); }
 };
 $('#again').onclick = () => { sound.pick(); const { animal } = game; leave(); play(animal); };
@@ -210,7 +203,6 @@ $('#sound').onclick = () => {
   sound.setMuted(!sound.isMuted());
   saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (sound.isMuted()) hush();
   sound.wake();
   sound.pick();
 };
@@ -235,7 +227,7 @@ quickTaps($('#play'), '.food');
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hush(); clearTimeout(game?.wait); } else if (game && !game.busy) waitThenHelp();
+  if (document.hidden) clearTimeout(game?.wait); else if (game && !game.busy) waitThenHelp();
 });
 
 sound.setMuted(saved.setting('muted', false));

@@ -1,13 +1,13 @@
 // Lets the game open and play with no internet.
 // The game itself: newest version when online, saved copy when not.
-// Pictures, font and recordings of the voice: saved copy first.
+// Pictures and font: saved copy first.
 
 const GAME = 'tracing-game';
 // Shared with Colour Tile so each picture is saved once. Keep the same as in colour-tile/sw.js.
 const PICTURES = 'colour-tile-pictures-1';
-const FILES = ['./', 'index.html', 'style.css', 'van.svg', 'js/app.js', 'js/board.js', 'js/glyphs.js', 'js/saved.js', 'js/voice.js',
+const FILES = ['./', 'index.html', 'style.css', 'van.svg', 'js/app.js', 'js/board.js', 'js/glyphs.js', 'js/saved.js',
   '../colour-tile/style.css', '../colour-tile/fonts/grandstander.woff2',
-  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js', '../colour-tile/js/taps.js', '../voice/tracing.json', '../icons/icon-192.png'];
+  '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js', '../colour-tile/js/taps.js', '../icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -16,7 +16,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
-const isPicture = (url) => /\/(img|thumb|fonts|icons|emma)\//.test(url.pathname);
+const isPicture = (url) => /\/(img|thumb|fonts|icons)\//.test(url.pathname);
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
@@ -53,11 +53,8 @@ async function newestFirst(request) {
   return Promise.race([fresh.catch(() => saved), slow]);
 }
 
-// The browser can shut this script down before everything is saved, so the voice is asked for again until it is.
-let savingVoice = false;
 self.addEventListener('message', (e) => {
-  if (!e.data?.save || (e.data.quiet && savingVoice)) return;
-  if (e.data.quiet) savingVoice = true;
+  if (!e.data?.save) return;
   e.waitUntil((async () => {
     const cache = await caches.open(PICTURES);
     const have = new Set((await cache.keys()).map((r) => r.url));
@@ -68,6 +65,6 @@ self.addEventListener('message', (e) => {
       while (missing.length) await cache.add(missing.shift()).catch(() => { failed++; });
     };
     await Promise.all([worker(), worker(), worker()]);
-    if (!failed) e.source?.postMessage(e.data.quiet ? 'voice-saved' : 'all-saved');
-  })().finally(() => { if (e.data.quiet) savingVoice = false; }));
+    if (!failed) e.source?.postMessage('all-saved');
+  })());
 });

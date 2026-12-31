@@ -1,8 +1,7 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
-import { hush, say } from '../../tracing/js/voice.js';
-import { byKey, drawing, KINDS, PICTURES } from './pictures.js';
+import { byKey, drawing, PICTURES } from './pictures.js';
 import * as saved from './saved.js';
 import { Table } from './table.js';
 
@@ -13,17 +12,11 @@ const icon = (name, look = '') => `<svg aria-hidden="true" class="${look}"><use 
 
 let game = null; // a new one each time a picture is opened
 let stopConfetti = () => {};
-const nameOf = ({ kind }) => KINDS[kind].name;
 const table = new Table({ stage: $('#stage'), board: $('#board'), tray: $('#tray') }, {
   onLift: () => { sound.pick(); waitThenHelp(); },
   onTurn: () => { sound.paint(); waitThenHelp(); },
-  onTap: (piece) => say(nameOf(piece)),
   onAway: () => { sound.boing(); waitThenHelp(); },
-  onMiss: (piece, onlyNeedsTurning) => {
-    sound.boing();
-    if (onlyNeedsTurning) say('Tap it to turn it.');
-    waitThenHelp();
-  },
+  onMiss: () => { sound.boing(); waitThenHelp(); },
   onPlace: placed,
 });
 
@@ -76,7 +69,6 @@ function play(picture) {
   $('#play').className = `level${level}`;
   table.open(picture, level);
   drawStars(won);
-  say([`Let's build ${picture.name}. Drag the shapes into place.`, `Let's build ${picture.name}. Tap a shape to turn it.`, `Can you build ${picture.name}?`][level]);
   waitThenHelp();
 }
 
@@ -100,11 +92,10 @@ function again(element, look) {
   element.classList.add(look);
 }
 
-function placed(piece) {
+function placed() {
   sound.paint();
   navigator.vibrate?.(20);
   if (table.done) return finished();
-  say(nameOf(piece));
   waitThenHelp();
 }
 
@@ -121,7 +112,6 @@ function finished() {
   $('#play').classList.add('won');
   again($('#built'), 'jump');
   drawStars(won, won > before ? won - 1 : undefined);
-  say(`You built ${picture.name}!`);
   navigator.vibrate?.(60);
   sound.finished();
   stopConfetti = confetti($('#confetti'), COLOURS.map((c) => c.slice(1)));
@@ -133,10 +123,9 @@ function leave() {
   game = null;
   table.close();
   stopConfetti();
-  hush();
 }
 
-$('#built').onclick = () => { sound.boing(); again($('#built'), 'jump'); say(game.picture.name); };
+$('#built').onclick = () => { sound.boing(); again($('#built'), 'jump'); };
 $('#again').onclick = () => { sound.pick(); const { picture } = game; leave(); play(picture); };
 $('#next').onclick = () => { sound.pick(); go(PICTURES[(PICTURES.indexOf(game.picture) + 1) % PICTURES.length].key, { replace: true }); };
 
@@ -152,7 +141,6 @@ $('#sound').onclick = () => {
   sound.setMuted(!sound.isMuted());
   saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (sound.isMuted()) hush();
   sound.wake();
   sound.pick();
 };
@@ -177,7 +165,7 @@ quickTaps($('#play'), '.piece');
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hush(); clearTimeout(game?.wait); } else if (game && !table.locked) waitThenHelp();
+  if (document.hidden) clearTimeout(game?.wait); else if (game && !table.locked) waitThenHelp();
 });
 
 sound.setMuted(saved.setting('muted', false));

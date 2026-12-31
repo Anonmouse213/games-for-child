@@ -1,7 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
-import { hush, say } from '../../tracing/js/voice.js';
 import { picture, tree, vehicle } from './draw.js';
 import { byKey, makeLevel, PARKS } from './levels.js';
 import { Lot } from './lot.js';
@@ -87,7 +86,6 @@ function play(park) {
   $('#play').style.setProperty('--ground', park.ground);
   lot.open(game.level, park);
   drawStars(won);
-  say(star ? `Can you get every car out of ${park.name}?` : `The cars at ${park.name} are stuck! Tap one with nothing in its way.`);
   waitThenHelp();
 }
 
@@ -116,7 +114,6 @@ function finished() {
   $('#after').hidden = false;
   drawStars(won, won > before ? won - 1 : undefined);
   parade(game.level.cars);
-  say('Every car is out! Well done!');
   navigator.vibrate?.(60);
   sound.finished();
   stopConfetti = confetti($('#confetti'), COLOURS.map((c) => c.slice(1)));
@@ -146,7 +143,6 @@ function leave() {
   lot.close();
   $('#parade').replaceChildren();
   stopConfetti();
-  hush();
 }
 
 $('#again').onclick = () => { sound.pick(); const { park } = game; leave(); play(park); };
@@ -164,7 +160,6 @@ $('#sound').onclick = () => {
   sound.setMuted(!sound.isMuted());
   saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (sound.isMuted()) hush();
   sound.wake();
   sound.pick();
 };
@@ -189,7 +184,7 @@ quickTaps($('#play'));
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hush(); clearTimeout(game?.wait); } else if (game && lot.left.length) waitThenHelp();
+  if (document.hidden) clearTimeout(game?.wait); else if (game && lot.left.length) waitThenHelp();
 });
 
 sound.setMuted(saved.setting('muted', false));

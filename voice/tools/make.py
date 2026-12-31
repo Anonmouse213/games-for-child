@@ -1,4 +1,4 @@
-"""Record the lines in voice/*.json with Kokoro's Emma voice, as voice/emma/*.mp3. Only new lines are made.
+"""Record the lines in voice/find.json with Kokoro's Emma voice, as voice/emma/*.mp3. Only new lines are made.
 
 KOKORO is a folder outside the repo, with model/model.onnx and model/bf_emma.bin from
 https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX. It needs: pip install kokoro-onnx soundfile
@@ -7,7 +7,7 @@ https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX. It needs: pip instal
     python voice/tools/make.py KOKORO "Hooray!" make these lines again
 
 A recording is saved on devices for good, so if you make one again, also rename the emma folder here, in
-tracing/js/voice.js and in each game's sw.js, or devices will keep the old one.
+find/js/voice.js and in find/sw.js, or devices will keep the old one.
 """
 import json, os, re, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -25,7 +25,7 @@ SOUNDS = {
 }
 
 def file_of(line):
-    """tracing/js/voice.js names them the same way."""
+    """find/js/voice.js names them the same way."""
     name = line.lower().replace('é', 'e').replace("'", '')
     for mark, instead in {'.': '_s', ',': '_c', '!': '_x', '?': '_q', ' ': '-'}.items():
         name = name.replace(mark, instead)

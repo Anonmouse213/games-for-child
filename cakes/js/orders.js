@@ -1,7 +1,7 @@
 // Birthday orders: what each friend asks for, and whether they have got it.
 
 import { FOODS, foodOf, FRIENDS } from './foods.js';
-import { several, topping } from './toppings.js';
+import { several } from './toppings.js';
 
 const between = (from, to) => from + Math.floor(Math.random() * (to - from + 1));
 const any = (list) => list[between(0, list.length - 1)];
@@ -33,13 +33,10 @@ export function sentence(who, order) {
   return `The ${who} wants ${flavour ? 'a' : food.a} ${flavour ? `${flavour.key} ` : ''}${food.name}${choice ? ` ${optionOf(food, choice).words}` : ''}, with ${list(top)}.`;
 }
 
-/** What is still not right, in words, or nothing. iced(key): whether that icing is on. */
-export function missing(order, want, d, iced) {
-  const food = foodOf.get(order.food);
-  if (want.kind === 'flavour') return d.flavour === want.key ? '' : `${want.key}, please!`;
-  if (want.kind === 'choice') return d[want.row] === want.key ? '' : `${food.a === 'an' ? 'An' : 'A'} ${food.name} ${optionOf(food, want).words}, please!`;
-  if (want.kind === 'paint') return iced(want.key) ? '' : `${paintName(food, want.key)}, please!`;
-  const many = d.items.filter(({ p }) => p === want.key).length;
-  if (many === want.many) return '';
-  return `${several(want.key, want.many)}, please! ${many ? `There ${many === 1 ? 'is' : 'are'} ${many}. ${many > want.many ? 'Too many!' : 'Not enough yet.'}` : `There is no ${topping(want.key)} yet.`}`;
+/** Whether something asked for is still not right. iced(key): whether that icing is on. */
+export function missing(want, d, iced) {
+  if (want.kind === 'flavour') return d.flavour !== want.key;
+  if (want.kind === 'choice') return d[want.row] !== want.key;
+  if (want.kind === 'paint') return !iced(want.key);
+  return d.items.filter(({ p }) => p === want.key).length !== want.many;
 }

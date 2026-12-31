@@ -1,6 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
-import * as voice from '../../tracing/js/voice.js';
+import * as voice from './voice.js';
 import * as saved from './saved.js';
 import { backdrop, byKey, SCENES } from './scenes.js';
 

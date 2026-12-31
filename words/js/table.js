@@ -5,7 +5,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const middle = (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, side: r.width }; };
 
 export class Table {
-  /** onLift() as a letter is picked up, onPlace(letter, left) as one goes in, onMiss() after a wrong one. */
+  /** onLift() as a letter is picked up, onPlace(left) as one goes in, onMiss() after a wrong one. */
   constructor({ slots, tray }, { onLift, onPlace, onMiss }) {
     Object.assign(this, { slots, tray, onLift, onPlace, onMiss, drags: new Map() });
     for (const type of ['pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -79,7 +79,7 @@ export class Table {
     space.el.append(put);
     const start = `translate(${from.x + from.width / 2 - to.x - to.width / 2}px, ${from.y + from.height / 2 - to.y - to.height / 2}px)`;
     if (!calm.matches) put.animate([{ transform: start }, { transform: 'scale(1.12)', offset: .75 }, {}], { duration: 260, easing: 'ease-out' });
-    this.onPlace(tile.letter, this.spaces.filter((s) => !s.full).length);
+    this.onPlace(this.spaces.filter((s) => !s.full).length);
   }
 
   /** The space a letter was dropped on. A right one close by beats a wrong one that is nearer. */

@@ -12,7 +12,7 @@ const looksSame = (kind, a, b) => (a - b) % KINDS[kind].same === 0;
 const shuffle = (list) => list.map((one) => [Math.random(), one]).sort(([a], [b]) => a - b).map(([, one]) => one);
 
 export class Table {
-  /** onLift(), onTurn(piece), onPlace(piece), onAway(), onMiss(piece, onlyNeedsTurning), onTap(piece). */
+  /** onLift(), onTurn(piece), onPlace(piece), onAway(), onMiss(piece). */
   constructor({ stage, board, tray }, on) {
     Object.assign(this, { stage, board, tray, on, pieces: [], drags: new Map(), locked: true });
     for (const type of ['pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -187,7 +187,7 @@ export class Table {
     const turned = this.nearest(this.spaces(piece, true), x, y), was = piece.at;
     piece.at = null;
     this.goBack(piece);
-    if (was && !turned) this.on.onAway(); else this.on.onMiss(piece, !!turned);
+    if (was && !turned) this.on.onAway(); else this.on.onMiss(piece);
   }
 
   place(piece, { x, y }) {
@@ -197,13 +197,13 @@ export class Table {
   }
 
   tap(piece) {
-    if (piece.at && this.level < 2) return this.on.onTap(piece);
+    if (piece.at && this.level < 2) return;
     if (piece.at) {
       piece.at = null;
       this.goBack(piece);
       return this.on.onAway();
     }
-    if (!this.level) { this.hint(piece); return this.on.onTap(piece); }
+    if (!this.level) { this.hint(piece); return; }
     piece.turn++;
     this.settle(piece);
     this.on.onTurn(piece);

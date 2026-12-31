@@ -1,7 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
-import { hush, say as speak } from '../../tracing/js/voice.js';
 import { Board } from './board.js';
 import { BITS, foodSvg } from './draw.js';
 import { cropFor, flavourOf, foodOf, FOODS, fresh, FRIENDS, friendOf, paintOf } from './foods.js';
@@ -22,8 +21,6 @@ const icon = (name, look = '') => `<svg aria-hidden="true" class="${look}"><use 
 let game = null;
 let latest = null; // the last one started, which may not be on the shelf yet
 let stopConfetti = () => {};
-let talks = saved.setting('voice', true) !== false; // the voice can be off while the other sounds are on
-const say = (text) => { if (talks) speak(text); };
 
 const scene = $('#scene');
 const tray = new Tray($('#tray'), { onLift: () => sound.pick(), onGive: (...given) => give(...given) });
@@ -34,7 +31,7 @@ const board = new Board(scene, {
   onLift: () => sound.pick(),
   onTap: (item, el) => { sound.boing(); again(el.firstElementChild, 'poked'); },
   onCarry: (yes) => $('#play').classList.toggle('carrying', yes),
-  onFull: () => { sound.wrong(); say('There is no more room.'); },
+  onFull: () => sound.wrong(),
   onCovered: () => { sound.colourDone(); navigator.vibrate?.(30); again(scene, 'covered'); },
   onEmpty: (x, y) => { if (game.last && board.inside(x, y) && board.add(game.last, x, y)) sound.paint(); },
 });
@@ -97,12 +94,10 @@ $('#orders').onclick = () => { sound.pick(); if (location.hash !== '#orders') go
 
 function chooseFriend(food) {
   if (saved.made().length >= saved.FULL) {
-    say('The shelf is full. Ask a grown-up to help.');
     grownUps();
     $('#made').scrollIntoView();
     return;
   }
-  say(`Who is the ${food.name} for?`);
   $('#choices').replaceChildren(...FRIENDS.map(({ name, picture: src }) => tile(name, `<img alt="" src="${src}">`, () => { $('#friends').close(); start(food, name); }, 'friend')));
   $('#friends').showModal();
 }
@@ -151,7 +146,6 @@ function tidy() {
   tray.open([]);
   give = () => {};
   stopConfetti();
-  hush();
   $('#play').classList.remove('carrying', 'won');
   scene.className = '';
 }
@@ -169,10 +163,9 @@ function leave() {
 const under = (what) => { $('#play').dataset.under = what; };
 const later = (act, ms) => { clearTimeout(game.later); game.later = setTimeout(act, ms); };
 
-/** Say what to do, once. If nothing happens the board wobbles, without a word. */
-function ask(text) {
+/** Wait for something to be done. If nothing happens the board wobbles. */
+function ask() {
   game.asking = true;
-  say(text);
   remind();
 }
 function remind() {
@@ -197,12 +190,12 @@ const landed = (x, y) => { if (x === undefined) return true; const box = scene.g
 // ---- mixing
 
 function mix() {
-  const { food, d, order, who } = game, left = new Set(food.into.map(([key]) => key));
+  const { food, d, order } = game, left = new Set(food.into.map(([key]) => key));
   scene.innerHTML = bowl(food);
   $('#spoon').setAttribute('hidden', '');
   under('tray');
   tray.open(food.into.map(([key]) => ({ key, name: topping(key), src: picture(key) })));
-  ask(order ? `${sentence(who, order)} Put everything in the bowl.` : `Let's make ${food.a} ${food.name}! Put everything in the bowl.`);
+  ask();
   give = (thing, x, y) => {
     if (!left.has(thing.key) || !landed(x, y)) return;
     left.delete(thing.key);
@@ -216,10 +209,10 @@ function mix() {
   function pickFlavour() {
     tray.open(food.flavours.map((one) => ({ key: one.key, name: one.key, src: picture(one.icon) })));
     const want = order?.wants.find(({ kind }) => kind === 'flavour');
-    ask(want ? `Now add the ${want.key}.` : 'Which flavour would you like?');
+    ask();
     give = (thing, x, y) => {
       if (!landed(x, y)) return;
-      if (want && thing.key !== want.key) return refuse(want, `${want.key}, please!`);
+      if (want && thing.key !== want.key) return refuse(want);
       d.flavour = thing.key;
       give = () => {};
       plop();
@@ -236,7 +229,7 @@ function mix() {
     let turn = 0, noise = 0;
     spoon.removeAttribute('hidden');
     scene.classList.add('stir');
-    ask('Now stir it round and round.');
+    ask();
     rub.start({
       far: 5200,
       onRub: (share, x, y, far) => {
@@ -248,7 +241,7 @@ function mix() {
         stirred(scene, food, d, 0.2 + share * 0.8, turn);
         if (noise > 420) { noise = 0; sound.paint(); remind(); }
       },
-      onDone: () => { sound.colourDone(); ask(food.key === 'pizza' ? 'Lovely dough!' : 'Lovely and smooth!'); later(nextStep, 1500); },
+      onDone: () => { sound.colourDone(); ask(); later(nextStep, 1500); },
     });
   }
 }
@@ -257,11 +250,11 @@ function plop() {
   navigator.vibrate?.(20);
   again(scene, 'plop');
 }
-/** Say what the friend asked for, and point to it. */
-function refuse(want, text = missing(game.order, want, game.d, (key) => board.share(key) >= 0.5)) {
+/** Point to what the friend asked for. */
+function refuse(want) {
   sound.wrong();
   again($('#ticket').children[game.order.wants.indexOf(want) + 1], 'hop');
-  ask(text);
+  ask();
 }
 
 // ---- choosing a shape, layers, scoops or a case
@@ -296,8 +289,7 @@ function choose() {
     }));
   };
   draw();
-  const words = { cake: 'What shape, and how many layers?', icecream: 'Cone or cup? Would you like more scoops?', cupcake: 'Which colour case?', muffin: 'Which colour case?' };
-  ask(words[food.key] ?? 'Which shape would you like?');
+  ask();
 }
 
 // ---- rolling out pizza dough
@@ -310,7 +302,7 @@ function roll() {
   let noise = 0;
   size(0.42);
   scene.classList.add('stir');
-  ask('Roll out the dough.');
+  ask();
   rub.start({
     far: 4600,
     onRub: (share, x, y, far) => {
@@ -320,7 +312,7 @@ function roll() {
       noise += far;
       if (noise > 420) { noise = 0; sound.paint(); remind(); }
     },
-    onDone: () => { $('#pin').remove(); sound.colourDone(); ask('Nice and flat!'); later(nextStep, 1200); },
+    onDone: () => { $('#pin').remove(); sound.colourDone(); ask(); later(nextStep, 1200); },
   });
 }
 
@@ -332,7 +324,7 @@ function cook() {
   $('#shut').setAttribute('hidden', '');
   under('tray');
   tray.open([{ name: `Put it in the ${place}`, src: asImage(foodSvg(d, { how: raw })), wide: () => scene.clientWidth * 0.5 }]);
-  ask(`Put it in the ${place}.`);
+  ask();
   give = (thing, x, y) => {
     if (!landed(x, y)) return;
     give = () => {};
@@ -342,7 +334,7 @@ function cook() {
     $('#shut').removeAttribute('hidden');
     $('#wide').setAttribute('hidden', '');
     plop();
-    ask(food.cold ? 'Brrr! It is freezing.' : 'It is baking. Watch it rise!');
+    ask();
     const began = performance.now(), mine = game;
     let done = false;
     // Timed by the clock, so a slow device still finishes.
@@ -362,7 +354,7 @@ function cook() {
       $('#wide').removeAttribute('hidden');
       sound.colourDone();
       navigator.vibrate?.(40);
-      ask('Ding! It is ready.');
+      ask();
       if (!game.order && pizza) saved.keep(d);
       later(nextStep, 1700);
     });
@@ -405,13 +397,10 @@ function decorate() {
     if (!board.add(thing.key, ...(x === undefined ? [] : board.at({ clientX: x, clientY: y })))) return;
     sound.paint();
     navigator.vibrate?.(20);
-    // Count along when the friend asked for these.
-    if (order?.wants.some(({ kind, key }) => kind === 'topping' && key === thing.key)) say(String(d.items.filter(({ p }) => p === thing.key).length));
   };
   openTab(food.tabs[0]);
   drawDecorating();
-  ask(order ? 'Now decorate it.' : food.key === 'pizza' ? 'Spread the sauce with your finger. Then add some toppings.' : 'Now decorate it. Spread and shake with your finger.');
-  if (!order) game.asking = false; // no hurrying
+  if (order) ask(); else game.asking = false; // no hurrying
 }
 function openTab(tab) {
   const things = thingsIn(tab);
@@ -439,7 +428,7 @@ $('#next').onclick = () => {
   if (!['choose', 'decorate'].includes(step)) return;
   board.letGo();
   const wants = order?.wants.filter(({ kind }) => (step === 'choose' ? kind === 'choice' : true)) ?? [];
-  const not = wants.find((want) => missing(order, want, d, (key) => board.share(key) >= 0.5));
+  const not = wants.find((want) => missing(want, d, (key) => board.share(key) >= 0.5));
   if (not) return refuse(not);
   nextStep();
 };
@@ -458,16 +447,16 @@ function drawTicket() {
     topping: ({ key }) => picture(key),
   };
   const step = game.steps[game.at], decorating = step === 'decorate' || game.steps.indexOf('decorate') < game.at;
-  const done = (want) => (want.kind === 'flavour' ? step !== 'mix' || d.flavour === want.key && !!scene.querySelector('#batter[opacity]:not([opacity="0"])') : want.kind === 'choice' || decorating) && (!board.d && decorating ? true : !missing(order, want, d, (key) => !!board.d && board.share(key) >= 0.5));
+  const done = (want) => (want.kind === 'flavour' ? step !== 'mix' || d.flavour === want.key && !!scene.querySelector('#batter[opacity]:not([opacity="0"])') : want.kind === 'choice' || decorating) && (!board.d && decorating ? true : !missing(want, d, (key) => !!board.d && board.share(key) >= 0.5));
   $('#ticket').innerHTML = `<img class="face" alt="" src="${friendOf.get(who).picture}">` + order.wants.map((want) => `<span class="want${done(want) ? ' done' : ''}"><img alt="" src="${pictures[want.kind](want)}">${want.many ? `<b>${want.many}</b>` : ''}${icon('tick')}</span>`).join('');
   $('#ticket').setAttribute('aria-label', sentence(who, order));
 }
-$('#ticket').onclick = () => { sound.pick(); say(sentence(game.who, game.order)); };
+$('#ticket').onclick = () => { sound.pick(); for (const want of $('#ticket').querySelectorAll('.want:not(.done)')) again(want, 'hop'); };
 
 // ---- the party
 
 function haveParty() {
-  const { d, who, order, food } = game, others = FRIENDS.filter(({ name }) => name !== who).sort(() => Math.random() - 0.5).slice(0, 2);
+  const { d, who, order } = game, others = FRIENDS.filter(({ name }) => name !== who).sort(() => Math.random() - 0.5).slice(0, 2);
   $('#guests').innerHTML = [friendOf.get(who), ...others].map(({ picture: src }) => `<img alt="" src="${src}">`).join('');
   $('#guests').className = 'singing';
   under('party');
@@ -479,17 +468,17 @@ function haveParty() {
     saved.addStar(who);
   }
   party.start(d);
-  if (!party.flames.length) return eat(`Here is your ${food.name}, ${who}!`);
+  if (!party.flames.length) return eat();
   $('#act').innerHTML = `${icon('blow')}<span>Blow</span>`;
-  ask(`Happy birthday, ${who}! Blow out the candles.`);
-  later(() => party.sing(), 2600);
+  ask();
+  later(() => party.sing(), 800);
 }
-function eat(before = 'Hooray!') {
+function eat() {
   clearTimeout(game.later);
   $('#guests').className = '';
   $('#act').innerHTML = `${icon('eat')}<span>Eat</span>`;
   sound.colourDone();
-  ask(`${before} Now eat it all up!`);
+  ask();
 }
 $('#act').onclick = () => party.act();
 
@@ -504,7 +493,6 @@ function partyOver() {
   $('#home-again span').textContent = order ? 'More orders' : 'Make more';
   for (const guest of $('#guests').children) again(guest, 'jump');
   if (order) $('#stars').innerHTML = starRow(saved.stars(who), saved.stars(who) > won ? won : undefined);
-  say('Yum, yum! Thank you!');
   navigator.vibrate?.(60);
   sound.finished();
   stopConfetti = confetti($('#confetti'), COLOURS.map((c) => c.slice(1)));
@@ -589,23 +577,14 @@ $('#home').onclick = (e) => {
   // Step back when the games page is where we came from, so the phone's back button stays simple.
   if (!history.state?.depth && document.referrer === $('#home').href) { e.preventDefault(); history.back(); }
 };
-$('#sound').onclick = () => setSounds(!sound.isMuted(), talks);
-// With every sound off there is no voice either, so turning the voice on turns the sound on too.
-$('#voice').onclick = () => { const on = sound.isMuted() || !talks; setSounds(false, on); };
-function setSounds(muted, voice) {
-  talks = voice;
-  sound.setMuted(muted);
-  saved.setSetting('muted', muted);
-  saved.setSetting('voice', voice);
+$('#sound').onclick = () => {
+  sound.setMuted(!sound.isMuted());
+  saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (muted || !voice) hush();
   sound.wake();
   sound.pick();
-}
+};
 function drawSound() {
-  const talking = talks && !sound.isMuted();
-  $('#voice').innerHTML = icon(talking ? 'voice' : 'quiet');
-  $('#voice').setAttribute('aria-label', talking ? 'Turn voice off' : 'Turn voice on');
   $('#sound').innerHTML = icon(sound.isMuted() ? 'mute' : 'sound');
   $('#sound').setAttribute('aria-label', sound.isMuted() ? 'Turn sound on' : 'Turn sound off');
 }
@@ -636,7 +615,7 @@ addEventListener('keydown', (e) => { // stirring and rolling without a finger
 quickTaps($('#play'), '.pick');
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); party.hushSong(); clearTimeout(game?.wait); } else if (game?.asking) remind(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { party.hushSong(); clearTimeout(game?.wait); } else if (game?.asking) remind(); });
 
 sound.setMuted(saved.setting('muted', false));
 drawSound();

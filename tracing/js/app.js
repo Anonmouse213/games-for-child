@@ -2,9 +2,8 @@ import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
 import { Board } from './board.js';
-import { byId, drawing, NUMBER_WORDS, SETS, writing } from './glyphs.js';
+import { byId, drawing, SETS, writing } from './glyphs.js';
 import * as saved from './saved.js';
-import { hush, say } from './voice.js';
 
 const $ = (selector) => document.querySelector(selector);
 const INKS = ['#ff6f59', '#f2972b', '#e0b000', '#45b264', '#2a9bd6', '#8a6fe8', '#e765a8'];
@@ -95,7 +94,6 @@ function play(glyph) {
   $('#show').disabled = false;
   drawStars(won);
   drawFriend(glyph);
-  say(glyph.name);
 }
 
 function drawStars(won, latest) {
@@ -137,7 +135,7 @@ function finished() {
   pause(1500).then(() => { if (game === mine) tell(mine); });
 }
 
-/** Count the things out loud, or say what the letter is for. */
+/** Count the things one by one, or make the letter's picture jump. */
 async function tell(mine) {
   const { glyph } = mine, pictures = $('.pictures');
   const turn = mine.turn = {}; // a second tap starts again and stops the first
@@ -147,7 +145,6 @@ async function tell(mine) {
       void pictures.offsetWidth; // restart the animation
       pictures.classList.add('jump');
     }
-    say(glyph.count === 0 ? 'zero' : glyph.id.toUpperCase() === 'X' ? 'X, is at the end of fox' : `${glyph.name}, is for ${glyph.word}`);
     return;
   }
   for (const image of pictures.children) image.classList.remove('counted');
@@ -156,7 +153,7 @@ async function tell(mine) {
     if (game !== mine || mine.turn !== turn) return;
     pictures.children[i].classList.add('counted');
     sound.paint();
-    await Promise.all([say(NUMBER_WORDS[i + 1]), pause(480)]);
+    await pause(480);
   }
 }
 
@@ -165,10 +162,9 @@ function leave() {
   game = null;
   board.close();
   stopConfetti();
-  hush();
 }
 
-$('#friend').onclick = () => tell(game);
+$('#friend').onclick = () => { if (!game.glyph.count) sound.boing(); tell(game); };
 $('#next').onclick = () => {
   sound.pick();
   const { glyphs } = game.glyph.set;
@@ -189,7 +185,6 @@ $('#sound').onclick = () => {
   sound.setMuted(!sound.isMuted());
   saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (sound.isMuted()) hush();
   sound.wake();
   sound.pick();
 };
@@ -214,7 +209,6 @@ for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(typ
 quickTaps($('#play'));
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 
 sound.setMuted(saved.setting('muted', false));
 drawSound();

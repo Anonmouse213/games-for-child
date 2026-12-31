@@ -1,14 +1,13 @@
 // Says letters and words. They were recorded ahead with a made-up voice called Emma: see "The voice" in README.md.
-// voice/<game>.json lists the lines recorded for each game. Longer ones are joined from several recordings.
+// voice/find.json lists the lines recorded. Longer ones are joined from several recordings.
 // Anything not recorded is said by the device's own voice, and only by one that lives on the device: others would
 // send the words to a server.
 
 import * as sound from '../../colour-tile/js/sound.js'; // all of it, as an older saved copy may not have ready()
 
 const VOICE = new URL('../../voice/', import.meta.url);
-const GAME = new URL('.', document.baseURI).pathname.split('/').at(-2);
-let lines = null; // the lines recorded for this game, once they are known
-const known = fetch(new URL(`${GAME}.json`, VOICE)).then((res) => (res.ok ? res.json() : [])).catch(() => [])
+let lines = null; // the lines recorded, once they are known
+const known = fetch(new URL('find.json', VOICE)).then((res) => (res.ok ? res.json() : [])).catch(() => [])
   .then((list) => { lines = new Set(list); });
 
 let spoken = false; // whether anything has ever been heard
@@ -136,7 +135,7 @@ function sayWithDevice(text) {
   });
 }
 
-// ---- for the games -------------------------------------------------------------
+// ---- for the game --------------------------------------------------------------
 
 export function hush() {
   turn++;

@@ -1,7 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
-import { hush, say } from '../../tracing/js/voice.js';
 import { dotsOf, Page } from './page.js';
 import * as saved from './saved.js';
 
@@ -89,8 +88,6 @@ function drawGallery() {
 
 // ---- playing ----------------------------------------------------------------
 
-const spoken = (k) => game.set.labels[k].toUpperCase(); // a small "a" on its own can be read as "uh"
-
 function play(pic) {
   choose(setOf(pic));
   game = { pic, set, misses: 0 };
@@ -102,12 +99,11 @@ function play(pic) {
   $('#strip').replaceChildren(...set.labels.map((label, k) => {
     const tile = document.createElement('button');
     tile.textContent = label;
-    tile.onclick = () => { say(spoken(k)); page.wiggle(k); };
+    tile.onclick = () => { sound.pick(); page.wiggle(k); };
     return tile;
   }));
   drawProgress();
   page.hint();
-  say(`Start at ${spoken(0)}`);
 }
 
 function drawProgress() {
@@ -119,11 +115,10 @@ function drawProgress() {
   });
 }
 
-function joined(k) {
+function joined() {
   game.misses = 0;
   sound.paint();
   navigator.vibrate?.(12);
-  say(spoken(k));
   drawProgress();
   waitThenHint();
 }
@@ -136,7 +131,6 @@ function waitThenHint() {
 
 function wrong() {
   sound.wrong();
-  say(`Find ${spoken(page.joined)}`);
   if (++game.misses > 1) page.hint();
 }
 
@@ -162,7 +156,6 @@ function finished() {
     $('#play').classList.add('won');
     navigator.vibrate?.(60);
     sound.finished();
-    say(`You did it! ${pic.name}!`);
     stopConfetti = confetti($('#confetti'), COLOURS.map((c) => c.slice(1)));
   }, 650);
 }
@@ -174,7 +167,6 @@ function leave() {
   game = null;
   page.close();
   stopConfetti();
-  hush();
 }
 
 $('#again').onclick = () => { sound.pick(); const { pic } = game; leave(); play(pic); };
@@ -197,7 +189,6 @@ $('#sound').onclick = () => {
   sound.setMuted(!sound.isMuted());
   saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (sound.isMuted()) hush();
   sound.wake();
   sound.pick();
 };
@@ -225,7 +216,6 @@ for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(typ
 quickTaps($('#play'));
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 
 sound.setMuted(saved.setting('muted', false));
 drawSound();

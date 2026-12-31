@@ -36,16 +36,16 @@ const written = (id) => {
   return `<span class="paper">${drawing({ ...glyph, set: { line: 13, bottom: 145 } })}</span>`;
 };
 
-// Each kind of game makes the two cards of a pair. `label` is for screen readers and `say` is spoken when the card turns.
-// `look` is how long two cards that do not match stay up, and `found` is spoken for a pair.
+// Each kind of game makes the two cards of a pair. `label` is for screen readers.
+// `look` is how long two cards that do not match stay up.
 export const SETS = [
   {
     key: 'pictures', title: 'Pictures', look: 1300, sample: 'fox',
     all: CHARACTERS.map((c) => c.name),
     pair(name) {
       const { src } = CHARACTERS.find((c) => c.name === name);
-      const card = { html: image(src), label: name, say: name };
-      return { cards: [card, card], found: name };
+      const card = { html: image(src), label: name };
+      return { cards: [card, card] };
     },
   },
   {
@@ -54,8 +54,7 @@ export const SETS = [
     pair(letter) {
       const small = letter.toLowerCase();
       return {
-        cards: [{ html: written(letter), label: `capital ${letter}`, say: letter }, { html: written(small), label: `small ${letter}`, say: letter }],
-        found: `Capital ${letter}, small ${letter}`,
+        cards: [{ html: written(letter), label: `capital ${letter}` }, { html: written(small), label: `small ${letter}` }],
       };
     },
   },
@@ -64,16 +63,14 @@ export const SETS = [
     all: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
     // The thing to count changes every game, so she has to count and cannot just remember that ducks go with 3.
     pair(number, thing) {
-      const count = Number(number), { src, name, many } = thing;
+      const count = Number(number), { src, many } = thing;
       const rows = ROWS[count].map((across) => `<span>${image(src).repeat(across)}</span>`).join('');
-      const words = `${NUMBER_WORDS[count]} ${count === 1 ? name : many}`;
       return {
         cards: [
-          { html: drawing(byId.get(number)), label: NUMBER_WORDS[count], say: NUMBER_WORDS[count] },
-          // Not spoken, as that would give the answer away.
+          { html: drawing(byId.get(number)), label: NUMBER_WORDS[count] },
+          // The label does not say how many, as that would give the answer away.
           { html: `<span class="count" style="--wide:${Math.max(...ROWS[count], ROWS[count].length)}">${rows}</span>`, label: `${many} to count` },
         ],
-        found: words,
       };
     },
   },
@@ -92,8 +89,8 @@ function nextFew(set, many) {
 export function deal(set, size) {
   const things = shuffle([...CHARACTERS]);
   return shuffle(nextFew(set, size / 2).flatMap((id, i) => {
-    const { cards, found } = set.pair(id, things[i]);
-    return cards.map((card) => ({ ...card, id, found }));
+    const { cards } = set.pair(id, things[i]);
+    return cards.map((card) => ({ ...card, id }));
   }));
 }
 

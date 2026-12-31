@@ -1,4 +1,4 @@
-// The backgrounds, the stickers, and what the voice calls them.
+// The backgrounds, the stickers, and their names.
 
 // set: the kind of sticker the tray opens on. from: the sticker it opens at, if not the first.
 export const SCENES = [

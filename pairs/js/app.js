@@ -1,6 +1,5 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
-import { hush, say } from '../../tracing/js/voice.js';
 import { arrange, deal, PICTURES, SETS, SIZES } from './cards.js';
 import * as saved from './saved.js';
 
@@ -107,7 +106,6 @@ function play(kind, size) {
   $('#peek').disabled = false;
   drawProgress();
   fit();
-  say('Find the pairs');
 }
 
 function name(card) {
@@ -144,7 +142,6 @@ function tap(card) {
   if (!mine || mine.peeking) return;
   if (card.done || mine.open.includes(card)) {
     if (card.done) { sound.boing(); again(card.button, 'hop'); }
-    if (card.say) say(card.say);
     return;
   }
   if (mine.open.length === 2) {
@@ -158,14 +155,12 @@ function tap(card) {
   mine.open.push(card);
   const [first, second] = mine.open;
   if (!second) {
-    if (card.say) say(card.say); else hush();
     // If she is stuck, the other one gives a little wiggle, as long as she has seen it before.
     const other = mine.cards.find((c) => c.id === card.id && c !== card);
     mine.hint = setTimeout(() => { if (other.seen) again(other.button, 'wiggle'); }, 7000);
   } else if (first.id === second.id) {
     match(mine, first, second);
   } else {
-    if (card.say) say(card.say); else hush();
     mine.since = performance.now();
     mine.waiting = setTimeout(putBack, mine.set.look);
   }
@@ -184,7 +179,6 @@ function match(mine, ...pair) {
   mine.found++;
   for (const card of pair) { card.done = true; name(card); }
   drawProgress();
-  say(pair[0].found);
   const last = mine.found === mine.size / 2;
   if (last) $('#peek').disabled = true;
   mine.after = setTimeout(() => {
@@ -215,7 +209,6 @@ function peek() {
   const mine = game;
   if (mine.peeking || mine.found === mine.size / 2) return;
   putBack();
-  hush();
   mine.peeking = true;
   $('#board').classList.add('peek');
   $('#peek').disabled = true;
@@ -232,7 +225,6 @@ function leave() {
   for (const timer of [game.waiting, game.hint, game.after, game.end, game.unpeek]) clearTimeout(timer);
   game = null;
   stopConfetti();
-  hush();
 }
 
 $('#again').onclick = () => { sound.pick(); const { set: kind, size } = game; leave(); play(kind, size); };
@@ -251,7 +243,6 @@ $('#sound').onclick = () => {
   sound.setMuted(!sound.isMuted());
   saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (sound.isMuted()) hush();
   sound.wake();
   sound.pick();
 };
@@ -274,7 +265,6 @@ $('.wordmark').replaceChildren(...[...'Pairs'].map((letter, i) => {
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => sound.wake(), { capture: true });
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 
 sound.setMuted(saved.setting('muted', false));
 drawSound();

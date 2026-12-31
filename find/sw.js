@@ -5,10 +5,10 @@
 const GAME = 'find-game';
 // Shared with Colour Tile so each picture is saved once. Keep the same as in colour-tile/sw.js.
 const PICTURES = 'colour-tile-pictures-1';
-const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/saved.js', 'js/scenes.js',
+const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/saved.js', 'js/scenes.js', 'js/voice.js',
   '../colour-tile/style.css', '../colour-tile/fonts/grandstander.woff2',
   '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js',
-  '../tracing/js/glyphs.js', '../tracing/js/voice.js', '../voice/find.json', '../icons/icon-192.png'];
+  '../tracing/js/glyphs.js', '../voice/find.json', '../icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

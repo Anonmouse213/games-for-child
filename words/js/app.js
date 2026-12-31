@@ -1,7 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
-import { hush, say } from '../../tracing/js/voice.js';
 import * as saved from './saved.js';
 import { Table } from './table.js';
 import { byText, lettersFor, SETS } from './words.js';
@@ -84,11 +83,10 @@ function play(word) {
   game = { word, misses: 0 };
   $('#play').classList.remove('won');
   $('#play').style.setProperty('--long', word.text.length);
-  $('#friend').setAttribute('aria-label', `Say ${word.text}`);
+  $('#friend').setAttribute('aria-label', word.text);
   $('#picture').src = word.picture;
   table.open(word.text, lettersFor(word.text, won > 1 ? EXTRA : 0), won === 0);
   drawStars(won);
-  say(word.text);
   waitThenHint();
 }
 
@@ -103,13 +101,10 @@ function waitThenHint() {
   game.hint = setTimeout(() => table.hint(), 8000);
 }
 
-const spoken = (letter) => letter.toUpperCase(); // a small "a" on its own can be read as "uh"
-
-function placed(letter, left) {
+function placed(left) {
   game.misses = 0;
   sound.paint();
   navigator.vibrate?.(20);
-  say(spoken(letter));
   if (left) waitThenHint();
   else finished();
 }
@@ -117,9 +112,7 @@ function placed(letter, left) {
 function missed() {
   sound.wrong();
   waitThenHint();
-  if (++game.misses < 2) return say(game.word.text);
-  say(`Find ${spoken(table.next.letter)}`);
-  table.hint();
+  if (++game.misses > 1) table.hint();
 }
 
 function again(element, look) {
@@ -128,7 +121,7 @@ function again(element, look) {
   element.classList.add(look);
 }
 
-/** Say each letter in turn, then the whole word. */
+/** Each letter hops in turn, then the picture jumps. */
 async function finished() {
   const mine = game, { text } = mine.word, before = saved.stars(text);
   clearTimeout(mine.hint);
@@ -137,14 +130,12 @@ async function finished() {
   await pause(900);
   if (game !== mine) return;
   $('#play').classList.add('won'); // the buttons are there at once, so nobody has to wait for the spelling
-  for (const { el, letter } of table.spaces) {
+  for (const { el } of table.spaces) {
     again(el, 'hop');
-    // Some voices never say they have finished, so do not wait long.
-    await Promise.all([Promise.race([say(spoken(letter)), pause(1000)]), pause(420)]);
+    await pause(420);
     if (game !== mine) return;
   }
   drawStars(won, won > before ? won - 1 : undefined);
-  say(text);
   again($('#picture'), 'jump');
   navigator.vibrate?.(60);
   sound.finished();
@@ -158,10 +149,9 @@ function leave() {
   table.close();
   $('#picture').className = '';
   stopConfetti();
-  hush();
 }
 
-$('#friend').onclick = () => { say(game.word.text); again($('#picture'), 'jump'); };
+$('#friend').onclick = () => { sound.boing(); again($('#picture'), 'jump'); };
 $('#again').onclick = () => { sound.pick(); const { word } = game; leave(); play(word); };
 $('#next').onclick = () => {
   sound.pick();
@@ -181,7 +171,6 @@ $('#sound').onclick = () => {
   sound.setMuted(!sound.isMuted());
   saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (sound.isMuted()) hush();
   sound.wake();
   sound.pick();
 };
@@ -205,7 +194,6 @@ for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(typ
 quickTaps($('#play'), '.tile');
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 
 sound.setMuted(saved.setting('muted', false));
 drawSound();

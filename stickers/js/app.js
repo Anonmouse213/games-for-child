@@ -1,7 +1,6 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
-import { hush, say } from '../../tracing/js/voice.js';
 import * as saved from './saved.js';
 import { paintFile, pictureEl, Scene } from './scene.js';
 import { groundOf, SCENES, sceneOf, SETS, SHAPES, stickerOf } from './things.js';
@@ -20,7 +19,7 @@ const scene = new Scene($('#scene'), {
   onChange: () => { saved.keep(open); drawButtons(); },
   onSelect: drawButtons,
   onLift: () => { stopDancing(); sound.pick(); },
-  onTap: (sticker) => { sound.boing(); poke(sticker); say(stickerOf.get(sticker.p).name); },
+  onTap: (sticker) => { sound.boing(); poke(sticker); },
 });
 const tray = new Tray($('#tray'), {
   onLift: () => { stopDancing(); sound.pick(); },
@@ -93,11 +92,9 @@ function drawGallery() {
 function start(key, shape) {
   latest = { id: 'p' + Date.now().toString(36), scene: key, shape, stickers: [] };
   go(latest.id);
-  say('Put some stickers on your picture.');
 }
 
 function full() {
-  say('There is no more room. Ask a grown-up to help.');
   grownUps();
   $('#made').scrollIntoView();
 }
@@ -124,7 +121,6 @@ function leave() {
   scene.close();
   open = null;
   if ($('#scenes').open) $('#scenes').close();
-  hush();
 }
 
 function drawButtons() {
@@ -136,11 +132,10 @@ function drawButtons() {
 function add(sticker, x, y) {
   stopDancing();
   const el = scene.add(sticker.key, x, y);
-  if (!el) { sound.wrong(); say('This picture is full.'); return; }
+  if (!el) { sound.wrong(); return; }
   sound.paint();
   navigator.vibrate?.(20);
   again(el, 'landed');
-  say(sticker.name);
 }
 
 function poke(sticker) { again(scene.els.get(sticker), 'poked'); }
@@ -184,7 +179,7 @@ $('#sets').replaceChildren(...SETS.map((set) => {
   button.className = 'tab';
   button.setAttribute('aria-label', set.title);
   button.innerHTML = `<img alt="" draggable="false" src="${set.stickers[0].src}">`;
-  button.onclick = () => { sound.pick(); pickSet(set); say(set.title); };
+  button.onclick = () => { sound.pick(); pickSet(set); };
   return button;
 }));
 function pickSet(set, from) {
@@ -263,7 +258,6 @@ $('#sound').onclick = () => {
   sound.setMuted(!sound.isMuted());
   saved.setSetting('muted', sound.isMuted());
   drawSound();
-  if (sound.isMuted()) hush();
   sound.wake();
   sound.pick();
 };
@@ -290,7 +284,6 @@ addEventListener('keydown', (e) => { if (open && !$('dialog[open]')) scene.key(e
 quickTaps($('#play'), '.pick');
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's own pinch zoom
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#help')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 
 sound.setMuted(saved.setting('muted', false));
 drawSound();
