@@ -195,5 +195,6 @@ tapped too soon bumps the one in its way, and after a few bumps or a long pause 
 
 It uses Colour Tile's `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after changing those.
 `parking/js/levels.js` holds the car parks and vehicles and makes the puzzles, `parking/js/draw.js` draws them,
-`parking/js/lot.js` handles tapping and driving, and `parking/tools/cover.html` is the picture for the games page.
+`parking/js/lot.js` handles tapping and driving, `parking/js/noises.js` makes the engine and horn, and
+`parking/tools/cover.html` is the picture for the games page.
 After changing `levels.js`, run `node parking/tools/check.mjs`, which checks that every puzzle can be finished.

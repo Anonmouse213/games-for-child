@@ -19,7 +19,7 @@ export const byKey = new Map(PARKS.map((park) => [park.key, park]));
 
 const paint = { red: '#f4574b', blue: '#4d9df0', green: '#4fbf6b', orange: '#ff9a3d', purple: '#a37be8', pink: '#ff8fc0', white: '#f7f9fc', yellow: '#ffd93b' };
 const painted = (kind, ...names) => names.map((name) => ({ kind, colour: paint[name], name: `${name} ${kind}` }));
-// No two in a car park are the same, so the voice can say which one is in the way.
+// No two in a car park are the same, so a screen reader can tell them apart.
 const SHORT = [
   ...painted('car', 'red', 'blue', 'green', 'orange', 'purple', 'pink', 'white'),
   { kind: 'taxi', colour: paint.yellow, name: 'taxi' },

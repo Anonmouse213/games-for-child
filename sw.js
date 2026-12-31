@@ -7,8 +7,9 @@ const scope = self.registration.scope;
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil((async () => {
-    const games = await (await fetch('games.json')).json();
-    await (await caches.open(CACHE)).addAll([...FILES, ...games.map((g) => `${g.folder}/cover.webp`)]);
+    const games = await (await fetch('games.json', { cache: 'no-cache' })).json();
+    const all = [...FILES, ...games.map((g) => `${g.folder}/cover.webp`)];
+    await (await caches.open(CACHE)).addAll(all.map((file) => new Request(file, { cache: 'no-cache' })));
   })());
 });
 
@@ -24,9 +25,15 @@ self.addEventListener('fetch', (e) => {
 async function newestFirst(request) {
   const cache = await caches.open(CACHE);
   const saved = await cache.match(request, { ignoreSearch: true });
-  const fresh = fetch(request).then((res) => {
-    if (res.ok) cache.put(request, res.clone());
-    return res;
+  // no-cache: ask the server every time, or the browser may use its own old copy for hours. An open tab keeps copies
+  // too, without asking here, so what it is given says the same.
+  const fresh = fetch(request, { cache: 'no-cache' }).then((res) => {
+    if (!res.ok) return res;
+    const headers = new Headers(res.headers);
+    headers.set('Cache-Control', 'no-cache');
+    const latest = new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    cache.put(request, latest.clone());
+    return latest;
   });
   if (!saved) return fresh;
   // On a weak signal, do not keep the child waiting.
