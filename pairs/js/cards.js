@@ -6,7 +6,7 @@ import * as saved from './saved.js';
 const ART = '../colour-tile/img/';
 
 // Colour Tile's characters, leaving out ones that are easy to mix up, such as leopard and tiger.
-const CHARACTERS = [
+export const CHARACTERS = [
   ['fox', 'c-fox', 'foxes'], ['cat', 'c-cat-face'], ['dog', 'c-dog-face'], ['rabbit', 'c-rabbit-face'], ['cow', 'c-cow-face'],
   ['pig', 'c-pig-face'], ['horse', 'c-horse-face'], ['frog', 'c-frog'], ['duck', 'c-duck'], ['owl', 'c-owl'],
   ['penguin', 'c-penguin'], ['elephant', 'c-elephant'], ['lion', 'c-lion'], ['zebra', 'c-zebra'], ['giraffe', 'c-giraffe'],

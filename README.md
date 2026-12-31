@@ -31,6 +31,22 @@ Then open http://localhost:8123/.
 
 `python tools/icons.py` draws the app icon.
 
+## The voice
+
+Every game but Colour Tile and Jigsaw talks, with a made-up voice called Emma. Everything it says was recorded ahead with
+[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0 licence), so there is nothing to run while playing. A game
+calls `say` in `tracing/js/voice.js`, which plays the recording from `voice/emma`. Cake orders and other long lines are
+joined from several. Anything without a recording is said by the device's own voice instead, which sounds different.
+
+After changing what a game says:
+
+1. Change `voice/tools/lines.mjs` to match, and run `node voice/tools/lines.mjs`. It writes `voice/<game>.json`, the lines
+   each game needs, and checks that every cake order can be put together from them.
+2. Run `python voice/tools/make.py KOKORO` to record the new lines. The top of that file says what goes in the `KOKORO`
+   folder. Lines that would be said wrong, such as "Brrr!", have their sounds written out there.
+
+A new game that talks also needs `../voice/<game>.json` in the list of files in its `sw.js`.
+
 ## Colour Tile
 
 A colour-by-number game. Pick a numbered colour, its tiles light up, and tap or drag to fill them in.
@@ -72,7 +88,7 @@ It also uses Colour Tile's `style.css`, font, sounds and confetti, so check both
 
 Trace the numbers 0 to 10, capital letters and small letters with a finger, in the order and direction they are written.
 Each has three stars, and each star gives less help: arrows, then just the path, then just dots. Numbers come with things
-to count, and letters with a picture. The device's own voice says them out loud.
+to count, and letters with a picture. The voice says them out loud.
 
 It uses Colour Tile's characters, `style.css`, font, sounds and confetti, so check it too after changing those.
 `tracing/js/glyphs.js` holds the shape of every number and letter as SVG paths, which is the place to change one to match
@@ -114,7 +130,7 @@ and `python words/tools/cover.py` draws the picture for the games page.
 
 Hear what to look for, then tap it in the scene. There are nine scenes, and what is in them changes each time.
 Each has three stars: 7 things to look through, then 10, then 12 with two things to remember at once.
-A wrong tap says what was tapped. With the sound off, or no voice on the device, the word is written down.
+A wrong tap says what was tapped. With the sound off, or if nothing can be said, the word is written down.
 
 It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice and letter words, so check
 it too after changing those. `find/js/scenes.js` holds the scenes and what is in them, and `python find/tools/cover.py`

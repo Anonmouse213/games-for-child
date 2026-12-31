@@ -16,6 +16,12 @@ export function wake() {
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
   } catch { ctx = null; }
 }
+/** What sounds are played with, once it is running, or null if nothing has been touched yet. Used by the voice. */
+export async function ready() {
+  if (muted || !ctx) return null;
+  if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise((done) => setTimeout(done, 1000))]);
+  return ctx.state === 'running' ? ctx : null;
+}
 
 export function note(freq, at = 0, length = 0.14, volume = 0.16, type = 'sine', slide = 1) {
   if (muted || !ctx || ctx.state !== 'running') return;
