@@ -12,7 +12,7 @@ const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/draw.js', 'js/l
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(GAME).then((cache) => cache.addAll(FILES)));
+  e.waitUntil(caches.open(GAME).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'no-cache' })))));
 });
 
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -38,9 +38,15 @@ async function newestFirst(request) {
   // One copy per page, whatever follows the ? in a shared link, so an old copy is never picked.
   const page = request.url.split(/[?#]/)[0];
   const saved = await cache.match(page);
-  const fresh = fetch(request).then((res) => {
-    if (res.ok) cache.put(page, res.clone());
-    return res;
+  // no-cache: ask the server every time, or the browser may use its own old copy for hours. An open tab keeps copies
+  // too, without asking here, so what it is given says the same.
+  const fresh = fetch(request, { cache: 'no-cache' }).then((res) => {
+    if (!res.ok) return res;
+    const headers = new Headers(res.headers);
+    headers.set('Cache-Control', 'no-cache');
+    const latest = new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    cache.put(page, latest.clone());
+    return latest;
   });
   if (!saved) return fresh;
   // On a weak signal, do not keep the child waiting.
