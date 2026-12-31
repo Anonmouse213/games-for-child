@@ -1,0 +1,55 @@
+/* Loaded after ../colour-tile/style.css, which has the colours, buttons, gallery and dialogs. */
+
+.wordmark { font-size: clamp(1rem, calc((100vw - 140px) / 10.6), 2.6rem); }
+.wordmark span { background: var(--c); }
+.wordmark span:nth-child(3) { margin-right: .36em; }
+.wordmark span:nth-child(6) { margin-right: 0; }
+
+/* The shared look outlines every svg; drawings here have no outline. */
+.art, .ground, .tree, .car svg, .parade svg { stroke: none; }
+
+/* ---- choosing a car park ---- */
+.wall { grid-template-columns: repeat(auto-fill, minmax(min(40vw, 190px), 1fr)); }
+.pic { background: var(--ground); }
+.pic .art { position: absolute; left: 14%; top: 6%; width: 72%; height: 72%; pointer-events: none; transition: transform .16s; }
+.pic:active .art { transform: scale(.93); }
+.pic .tree { position: absolute; width: 21%; pointer-events: none; }
+.pic .tree:nth-of-type(2) { left: -6%; top: -7%; }
+.pic .tree:nth-of-type(3) { right: -6%; top: 68%; }
+.stars { flex: 1; display: flex; justify-content: center; gap: 4px; }
+.stars svg { width: 38px; height: 38px; fill: #fff; stroke: #9cc3cd; stroke-width: 2; }
+.stars svg.won { fill: var(--lit); stroke: var(--ink); }
+.stars svg.new { animation: win .7s; }
+.pic .stars { position: absolute; left: 0; right: 0; bottom: 2.5%; gap: 2%; }
+.pic .stars svg { width: 17%; height: auto; aspect-ratio: 1; }
+
+/* ---- playing ---- */
+#play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; background: var(--ground); touch-action: manipulation; }
+/* Cars drive out underneath the buttons. */
+.bar { position: relative; z-index: 2; }
+.stage { container-type: size; display: grid; place-items: center; padding-bottom: var(--safe-b); }
+.pad { position: relative; aspect-ratio: 1; width: min(100cqw - 20px, 100cqh - 20px - var(--safe-b), 760px); --size: calc(100% / var(--n)); }
+.ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.car { position: absolute; left: calc(var(--x) * var(--size)); top: calc(var(--y) * var(--size)); width: calc(var(--w) * var(--size)); height: calc(var(--h) * var(--size)); border-radius: 14px; }
+.car svg, .parade svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.leaving { z-index: 1; pointer-events: none; }
+.hint svg { animation: edge .7s infinite; filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px var(--lit)); }
+/* Cars go underneath trees and parasols, but over holes in the ground. */
+.trees { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.trees.flat { z-index: auto; }
+.trees.flat ~ .parade, .trees.flat + .pad { z-index: 1; }
+.trees div { position: absolute; translate: -50% -50%; }
+.tree { display: block; width: 100%; }
+
+.parade { position: absolute; left: 0; right: 0; top: calc(50% - min(100cqw, 100cqh, 760px) * .34); pointer-events: none; --unit: calc(min(100cqw, 100cqh, 760px) / 5); }
+.parade div { position: absolute; left: 0; top: 0; height: var(--unit); }
+.after { position: absolute; z-index: 2; left: 0; right: 0; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.after .big { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.after svg { width: 28px; height: 28px; margin-top: -4px; }
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .stars svg { width: 50px; height: 50px; }
+}
+
+@keyframes win { 0% { transform: scale(0) rotate(-120deg); } 60% { transform: scale(1.5) rotate(12deg); } }
+@keyframes edge { 50% { transform: translate(calc(var(--dx) * 7px), calc(var(--dy) * 7px)); } }

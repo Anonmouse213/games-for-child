@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- The picture for the games page. To draw it again, serve the whole site on this computer, then
+     chrome --headless=new --window-size=900,900 --screenshot=cover.png http://127.0.0.1:8124/parking/tools/cover.html
+     and save cover.png as ../cover.webp, 900 by 900. -->
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 900px; height: 900px; overflow: hidden; background: #b7de93; }
+  svg { position: absolute; }
+  .lot { left: 0; top: 0; width: 900px; height: 900px; overflow: visible; }
+  .tree { width: 250px; height: 250px; }
+</style>
+<script type="module">
+  import { bays, tree, vehicle } from '../js/draw.js';
+  import { LOOKS } from '../js/levels.js';
+  const park = (name, x, y, dir) => {
+    const look = LOOKS.find((one) => one.name === name), long = ['bus', 'truck', 'fire'].includes(look.kind) ? 3 : 2;
+    return `<g transform="translate(${x} ${y})">${vehicle({ look, long, dir })}</g>`;
+  };
+  // The red car is on its way out, with lines behind it.
+  document.body.innerHTML = `<svg class="lot" viewBox="-.45 -.45 4.9 4.900">${bays(4)}`
+    + park('green bus', 0, 0, 'right') + park('taxi', 3, 0, 'up') + park('blue car', 0, 1, 'down') + park('purple car', 0, 3, 'right') + park('police car', 2, 3, 'left')
+    + '<path d="M1.700 2.300h.5M1.400 2.500h.8M1.700 2.700h.5" fill="none" stroke="#fff" stroke-width=".07" stroke-linecap="round"/>'
+    + park('red car', 2.35, 2, 'right') + '</svg>' + tree('leafy').repeat(2);
+  const [one, two] = document.querySelectorAll('.tree');
+  one.style.cssText = 'left:-120px;top:-120px';
+  two.style.cssText = 'right:-110px;bottom:-115px';
+</script>
