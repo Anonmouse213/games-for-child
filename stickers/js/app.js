@@ -4,7 +4,7 @@ import { quickTaps } from '../../colour-tile/js/taps.js';
 import { hush, say } from '../../tracing/js/voice.js';
 import * as saved from './saved.js';
 import { paintFile, pictureEl, Scene } from './scene.js';
-import { SCENES, sceneOf, SETS, stickerOf } from './things.js';
+import { groundOf, SCENES, sceneOf, SETS, SHAPES, stickerOf } from './things.js';
 import { Tray } from './tray.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -26,11 +26,11 @@ const tray = new Tray($('#tray'), {
   onLift: () => { stopDancing(); sound.pick(); },
   onTap: (sticker) => add(sticker),
   onDrop: (sticker, x, y) => {
-    const at = scene.at({ clientX: x, clientY: y }), edge = 60;
-    if (Math.min(at.x, at.y) > -edge && Math.max(at.x, at.y) < 1000 + edge) add(sticker, at.x, at.y);
+    const at = scene.at({ clientX: x, clientY: y });
+    if (scene.near(at)) add(sticker, at.x, at.y);
   },
   onPages: (many) => { for (const id of ['#before', '#after']) $(id).style.visibility = many ? '' : 'hidden'; },
-  width: ({ size }) => size / 1000 * $('#scene').clientWidth,
+  width: ({ size }) => size / scene.units(1),
 });
 
 // ---- moving between screens -------------------------------------------------
@@ -67,23 +67,31 @@ function tile(label, inside, onclick) {
   button.onclick = () => { sound.pick(); onclick(); };
   return button;
 }
-const sceneTiles = (label, pick) => SCENES.map(({ key, name }) => tile(`${label} ${name}`, [pictureEl({ scene: key, stickers: [] })], () => pick(key)));
+const sceneTiles = (label, shape, pick) => SCENES.map(({ key, name }) => tile(`${label} ${name}`, [pictureEl({ scene: key, shape, stickers: [] })], () => pick(key, shape)));
+
+/** The shape that would be biggest on this screen. */
+function bestShape() {
+  const { clientWidth: w, clientHeight: h } = $('#room');
+  const width = (shape) => Math.min(w, h * SHAPES[shape][0] / SHAPES[shape][1]);
+  const area = (shape) => width(shape) ** 2 * SHAPES[shape][1] / SHAPES[shape][0];
+  return Object.keys(SHAPES).reduce((best, shape) => (area(shape) > area(best) ? shape : best));
+}
 
 /** Her pictures, after a tile to start another. With none yet, the backgrounds themselves. */
 function drawGallery() {
   const pictures = saved.pictures();
-  if (!pictures.length) { $('#wall').replaceChildren(...sceneTiles('New picture:', start)); return; }
+  if (!pictures.length) { $('#wall').replaceChildren(...sceneTiles('New picture:', bestShape(), start)); return; }
   const plus = document.createElement('span');
   plus.className = 'plus';
   plus.innerHTML = icon('bigger');
   $('#wall').replaceChildren(
-    tile('New picture', [plus], () => (pictures.length < saved.FULL ? choose(start) : full())),
+    tile('New picture', [plus], () => (pictures.length < saved.FULL ? choose(bestShape(), start) : full())),
     ...pictures.map((picture, i) => tile(`Picture ${pictures.length - i}, ${sceneOf.get(picture.scene).name}`, [pictureEl(picture)], () => go(picture.id))),
   );
 }
 
-function start(key) {
-  latest = { id: 'p' + Date.now().toString(36), scene: key, stickers: [] };
+function start(key, shape) {
+  latest = { id: 'p' + Date.now().toString(36), scene: key, shape, stickers: [] };
   go(latest.id);
   say('Put some stickers on your picture.');
 }
@@ -95,8 +103,8 @@ function full() {
 }
 
 /** Ask for a background, then do something with it. */
-function choose(then) {
-  $('#choices').replaceChildren(...sceneTiles('', (key) => { $('#scenes').close(); then(key); }));
+function choose(shape, then) {
+  $('#choices').replaceChildren(...sceneTiles('', shape, (key) => { $('#scenes').close(); then(key, shape); }));
   $('#scenes').showModal();
 }
 
@@ -105,7 +113,8 @@ function choose(then) {
 function play(picture) {
   open = picture;
   scene.open(picture);
-  pickSet(SETS[0]);
+  const { set, from } = sceneOf.get(picture.scene);
+  pickSet(SETS.find(({ key }) => key === set), from);
 }
 
 function leave() {
@@ -150,7 +159,7 @@ tool('#flip', () => scene.adjust((sticker) => { sticker.f = sticker.f ? 0 : 1; }
 tool('#layer', () => scene.reorder());
 tool('#bin', () => scene.remove(), sound.boing);
 tool('#undo', () => scene.undo());
-tool('#ground', () => choose((key) => scene.ground(key)));
+tool('#ground', () => choose(open.shape, (key) => scene.ground(key)));
 tool('#before', () => tray.turn(-1));
 tool('#after', () => tray.turn(1));
 
@@ -178,10 +187,16 @@ $('#sets').replaceChildren(...SETS.map((set) => {
   button.onclick = () => { sound.pick(); pickSet(set); say(set.title); };
   return button;
 }));
-function pickSet(set) {
+function pickSet(set, from) {
   SETS.forEach((one, i) => $('#sets').children[i].setAttribute('aria-pressed', one === set));
-  tray.open(set.stickers);
+  tray.open(set.stickers, from);
 }
+
+// Where there is room, the buttons that change a sticker go in the bar, which leaves more for the picture.
+const roomInBar = matchMedia('(orientation: landscape), (min-width: 700px) and (min-height: 700px)');
+function placeTools() { $(roomInBar.matches ? '.bar > span' : '.under').prepend($('#tools')); }
+roomInBar.addEventListener('change', placeTools);
+placeTools();
 
 // ---- for grown-ups --------------------------------------------------------------
 
@@ -289,7 +304,8 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data === 'all-saved') $('#offline').textContent = 'All pictures are saved, so the game works offline.';
     });
+    const grounds = SCENES.flatMap(({ key }) => [undefined, ...Object.keys(SHAPES)].map((shape) => groundOf({ scene: key, shape })));
     // Wait for a quiet moment, then save every picture for playing offline.
-    setTimeout(() => worker.active?.postMessage({ save: [...SCENES, ...stickerOf.values()].map(({ src }) => src) }), 4000);
+    setTimeout(() => worker.active?.postMessage({ save: [...grounds, ...[...stickerOf.values()].map(({ src }) => src)] }), 4000);
   });
 }

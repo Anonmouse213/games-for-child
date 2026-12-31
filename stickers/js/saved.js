@@ -1,8 +1,8 @@
 // Her pictures and the settings, kept on this device only.
 // Storage can be full or switched off; the game then still works, it just forgets.
 //
-// A picture is { id, scene, stickers }, and each sticker is { p, x, y, s, r, f }: which one, where its
-// middle is and how wide it is out of 1000, how far it is turned, and whether it is flipped.
+// A picture is { id, scene, shape, stickers }, and each sticker is { p, x, y, s, r, f }: which one, where its
+// middle is and how wide it is in the units SHAPES gives, how far it is turned, and whether it is flipped.
 // Stickers later in the list are in front.
 
 import { sceneOf, stickerOf } from './things.js';

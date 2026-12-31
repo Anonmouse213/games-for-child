@@ -3,7 +3,8 @@
 ## Cartoon characters
 
 The characters are from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft,
-used under the MIT licence below. The scenes behind them were drawn for this game.
+used under the MIT licence below. The scenes behind them were drawn for this game. Sticker Scenes uses more of
+them, in the files starting `e-` in `stickers/img`.
 
 > MIT License
 >

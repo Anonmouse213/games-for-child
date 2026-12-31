@@ -135,10 +135,15 @@ Pick one of eight backgrounds and add stickers to it, by dragging or tapping. Tw
 bigger, smaller or turn it. There are no wrong answers. Each picture is saved on the device as it is made, and the
 grown-ups page can save one as an image or delete it.
 
+A new picture is wide, tall or square, whichever is biggest on the screen it is started on, and keeps that shape. Pictures
+made before there were shapes are square, and keep the plainer `bg-<name>.svg` backgrounds, so leave those files in place.
+
 It uses Colour Tile's characters, `style.css`, font, sounds and confetti, Tracing's voice, and the food from Feed the
 Animals, so check it too after changing those. `stickers/js/things.js` lists the backgrounds and stickers,
-`stickers/js/scene.js` handles the picture, `stickers/js/tray.js` the stickers to choose from, `stickers/img` holds the
-backgrounds and other stickers, drawn for this game, and `stickers/tools/cover.html` is the picture for the games page.
+`stickers/js/scene.js` handles the picture, `stickers/js/tray.js` the stickers to choose from, and
+`stickers/tools/cover.html` is the picture for the games page. In `stickers/img`, files starting `e-` are Fluent Emoji,
+fetched by `python -I stickers/tools/stickers.py <work folder>` after adding their names to `things.js`, and
+`python stickers/tools/scenes.py` draws the backgrounds in each shape. The rest were drawn for this game.
 Taking a sticker out of `things.js` also takes it out of pictures already made.
 
 ## Shape Builder
