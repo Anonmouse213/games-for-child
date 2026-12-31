@@ -136,6 +136,8 @@ button:disabled { opacity: .4; cursor: default; }
   .stage { padding: 0 20px; }
 }
 @media (orientation: landscape) and (max-width: 700px) {
+  .ordered .bar { gap: 5px; padding: 0 8px 9px; }
+  .ordered .bar .key { width: 44px; }
   .want { padding: 2px 3px; }
   .want img { width: 28px; height: 28px; }
   .want b { font-size: 1.200rem; }

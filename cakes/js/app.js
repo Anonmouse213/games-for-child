@@ -1,7 +1,7 @@
 import { confetti } from '../../colour-tile/js/confetti.js';
 import * as sound from '../../colour-tile/js/sound.js';
 import { quickTaps } from '../../colour-tile/js/taps.js';
-import { hush, say } from '../../tracing/js/voice.js';
+import { hush, say as speak } from '../../tracing/js/voice.js';
 import { Board } from './board.js';
 import { BITS, foodSvg } from './draw.js';
 import { cropFor, flavourOf, foodOf, FOODS, fresh, FRIENDS, friendOf, paintOf } from './foods.js';
@@ -15,13 +15,15 @@ import { Tray } from './tray.js';
 
 const $ = (selector) => document.querySelector(selector);
 const COLOURS = ['#ff8d7a', '#ffd93b', '#8fdc9b', '#7cc3f5', '#c3a6f5'];
-const PATIENCE = 14000; // with nothing touched for this long, say what to do again
+const PATIENCE = 14000; // with nothing touched for this long, wobble the board
 const icon = (name, look = '') => `<svg aria-hidden="true" class="${look}"><use href="#i-${name}"/></svg>`;
 
 // What is being made: { d (the food), food, who, order (or nothing), steps, at (which step) }.
 let game = null;
 let latest = null; // the last one started, which may not be on the shelf yet
 let stopConfetti = () => {};
+let talks = saved.setting('voice', true) !== false; // the voice can be off while the other sounds are on
+const say = (text) => { if (talks) speak(text); };
 
 const scene = $('#scene');
 const tray = new Tray($('#tray'), { onLift: () => sound.pick(), onGive: (...given) => give(...given) });
@@ -30,7 +32,7 @@ const rub = new Rub(scene);
 const board = new Board(scene, {
   onChange: () => { if (!game.order) saved.keep(game.d); drawDecorating(); },
   onLift: () => sound.pick(),
-  onTap: (item, el) => { sound.boing(); again(el.firstElementChild, 'poked'); say(topping(item.p)); },
+  onTap: (item, el) => { sound.boing(); again(el.firstElementChild, 'poked'); },
   onCarry: (yes) => $('#play').classList.toggle('carrying', yes),
   onFull: () => { sound.wrong(); say('There is no more room.'); },
   onCovered: () => { sound.colourDone(); navigator.vibrate?.(30); again(scene, 'covered'); },
@@ -167,9 +169,9 @@ function leave() {
 const under = (what) => { $('#play').dataset.under = what; };
 const later = (act, ms) => { clearTimeout(game.later); game.later = setTimeout(act, ms); };
 
-/** Say what to do, and say it again if nothing happens. */
+/** Say what to do, once. If nothing happens the board wobbles, without a word. */
 function ask(text) {
-  game.asking = text;
+  game.asking = true;
   say(text);
   remind();
 }
@@ -178,7 +180,6 @@ function remind() {
   let times = 0;
   const repeat = () => {
     if (!game.asking || ++times > 3) return;
-    say(game.asking);
     again(scene, 'nudge');
     game.wait = setTimeout(repeat, PATIENCE);
   };
@@ -208,8 +209,6 @@ function mix() {
     tray.take(thing);
     scene.querySelector(`[data-lump=${thing.key}]`).removeAttribute('hidden');
     plop();
-    game.asking = 'Put everything in the bowl.';
-    say(thing.name);
     remind();
     if (!left.size) later(food.flavours.length > 1 ? pickFlavour : stir, 800);
   };
@@ -225,7 +224,6 @@ function mix() {
       give = () => {};
       plop();
       stirred(scene, food, d, 0.2, 0);
-      say(thing.name);
       drawTicket();
       later(stir, 900);
     };
@@ -289,7 +287,6 @@ function choose() {
           draw();
           $('#rows').querySelectorAll('button')[at].focus({ preventScroll: true });
           again(scene, 'plop');
-          say(option.name);
           drawTicket();
           remind();
         };
@@ -393,7 +390,7 @@ function decorate() {
     button.className = 'tab';
     button.setAttribute('aria-label', tab.name);
     button.innerHTML = `<img alt="" draggable="false" src="${tabPicture(tab)}">`;
-    button.onclick = () => { sound.pick(); openTab(tab); say(tab.name); };
+    button.onclick = () => { sound.pick(); openTab(tab); };
     return button;
   }));
   give = (thing, x, y, byKey) => {
@@ -401,7 +398,6 @@ function decorate() {
       if (byKey && tray.chosen === thing) fillWith(thing.tool); // with no finger to spread it
       tray.choose(thing);
       board.tool = thing.tool;
-      say(thing.name);
       return;
     }
     if (!landed(x, y)) return;
@@ -409,13 +405,13 @@ function decorate() {
     if (!board.add(thing.key, ...(x === undefined ? [] : board.at({ clientX: x, clientY: y })))) return;
     sound.paint();
     navigator.vibrate?.(20);
-    const many = d.items.filter(({ p }) => p === thing.key).length;
-    say(order?.wants.some(({ kind, key }) => kind === 'topping' && key === thing.key) ? String(many) : thing.name);
+    // Count along when the friend asked for these.
+    if (order?.wants.some(({ kind, key }) => kind === 'topping' && key === thing.key)) say(String(d.items.filter(({ p }) => p === thing.key).length));
   };
   openTab(food.tabs[0]);
   drawDecorating();
-  ask(order ? sentence(game.who, order) : food.key === 'pizza' ? 'Spread the sauce with your finger. Then add some toppings.' : 'Now decorate it. Spread and shake with your finger.');
-  if (!order) game.asking = ''; // no hurrying
+  ask(order ? 'Now decorate it.' : food.key === 'pizza' ? 'Spread the sauce with your finger. Then add some toppings.' : 'Now decorate it. Spread and shake with your finger.');
+  if (!order) game.asking = false; // no hurrying
 }
 function openTab(tab) {
   const things = thingsIn(tab);
@@ -500,7 +496,7 @@ $('#act').onclick = () => party.act();
 function partyOver() {
   const { order, who, won } = game;
   game.began = performance.now();
-  game.asking = '';
+  game.asking = false;
   clearTimeout(game.wait);
   $('#play').classList.add('won');
   $('#act').hidden = true;
@@ -593,15 +589,23 @@ $('#home').onclick = (e) => {
   // Step back when the games page is where we came from, so the phone's back button stays simple.
   if (!history.state?.depth && document.referrer === $('#home').href) { e.preventDefault(); history.back(); }
 };
-$('#sound').onclick = () => {
-  sound.setMuted(!sound.isMuted());
-  saved.setSetting('muted', sound.isMuted());
+$('#sound').onclick = () => setSounds(!sound.isMuted(), talks);
+// With every sound off there is no voice either, so turning the voice on turns the sound on too.
+$('#voice').onclick = () => { const on = sound.isMuted() || !talks; setSounds(false, on); };
+function setSounds(muted, voice) {
+  talks = voice;
+  sound.setMuted(muted);
+  saved.setSetting('muted', muted);
+  saved.setSetting('voice', voice);
   drawSound();
-  if (sound.isMuted()) hush();
+  if (muted || !voice) hush();
   sound.wake();
   sound.pick();
-};
+}
 function drawSound() {
+  const talking = talks && !sound.isMuted();
+  $('#voice').innerHTML = icon(talking ? 'voice' : 'quiet');
+  $('#voice').setAttribute('aria-label', talking ? 'Turn voice off' : 'Turn voice on');
   $('#sound').innerHTML = icon(sound.isMuted() ? 'mute' : 'sound');
   $('#sound').setAttribute('aria-label', sound.isMuted() ? 'Turn sound on' : 'Turn sound off');
 }
