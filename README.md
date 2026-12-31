@@ -161,7 +161,8 @@ and turning them, and `shapes/tools/cover.html` is the picture for the games pag
 Mix, bake and decorate cakes, cupcakes, muffins, doughnuts, pizza and ice cream, then blow out the candles and eat it all
 up with an animal friend. There are two ways to play. In My kitchen there are no wrong answers, and everything made is kept
 on the shelf. In Birthday orders each of the 12 animals asks for something, and each of its three stars asks for more.
-There are no nuts, and the pizza toppings have no meat.
+There are no nuts, and the pizza toppings have no meat. The voice says what to do once at each step, and has its own off
+button that leaves the other sounds on.
 
 It uses Colour Tile's characters, `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after
 changing those. `cakes/js/foods.js` lists the foods, choices and toppings, `cakes/js/draw.js` draws the food,
