@@ -5,7 +5,7 @@
 const GAME = 'parking-game';
 // Shared with Colour Tile so each picture is saved once. Keep the same as in colour-tile/sw.js.
 const PICTURES = 'colour-tile-pictures-1';
-const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/draw.js', 'js/levels.js', 'js/lot.js', 'js/saved.js',
+const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/draw.js', 'js/levels.js', 'js/lot.js', 'js/noises.js', 'js/saved.js',
   '../colour-tile/style.css', '../colour-tile/fonts/grandstander.woff2',
   '../colour-tile/js/confetti.js', '../colour-tile/js/sound.js', '../colour-tile/js/taps.js',
   '../tracing/js/voice.js', '../voice/parking.json', '../icons/icon-192.png'];

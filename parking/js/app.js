@@ -5,6 +5,7 @@ import { hush, say } from '../../tracing/js/voice.js';
 import { picture, tree, vehicle } from './draw.js';
 import { byKey, makeLevel, PARKS } from './levels.js';
 import { Lot } from './lot.js';
+import { engine, horn } from './noises.js';
 import * as saved from './saved.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -13,24 +14,22 @@ const PATIENCE = [7000, 11000, 16000]; // with nothing tapped for this long, sho
 const BUMPS = 3; // or after this many bumps in a row
 const icon = (name, look = '') => `<svg aria-hidden="true" class="${look}"><use href="#i-${name}"/></svg>`;
 
-const engine = () => { sound.note(75, 0, 0.55, 0.13, 'sawtooth', 2.6); sound.paint(); };
-const beep = () => { sound.note(120, 0, 0.12, 0.2, 'sine', 0.6); for (const at of [0.05, 0.2]) { sound.note(392, at, 0.11, 0.05, 'square'); sound.note(494, at, 0.11, 0.05, 'square'); } };
+const thud = () => sound.note(120, 0, 0.12, 0.2, 'sine', 0.6);
 
 let game = null; // a new one each time a car park is opened
 let stopConfetti = () => {};
 const lot = new Lot({ stage: $('#stage'), pad: $('#pad'), trees: $('#trees') }, {
   onLeave: (car) => {
     game.bumps = 0;
-    engine();
+    engine(car);
     navigator.vibrate?.(20);
-    say(`The ${car.look.name}`);
     waitThenHelp();
   },
-  onBump: (car, blocker) => {
+  onBump: (car) => {
     game.stuck = car;
-    beep();
+    thud();
+    horn(car);
     navigator.vibrate?.(40);
-    say(`The ${blocker.look.name} is in the way.`);
     waitThenHelp();
     if (++game.bumps >= BUMPS) lot.hint(car);
   },

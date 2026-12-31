@@ -21,7 +21,7 @@ const { KINDS, PICTURES } = await load('shapes/js/pictures.js');
 const { FOODS, FRIENDS } = await load('cakes/js/foods.js');
 const { several, topping } = await load('cakes/js/toppings.js');
 const { missing, orderFor, sentence } = await load('cakes/js/orders.js');
-const { LOOKS, PARKS } = await load('parking/js/levels.js');
+const { PARKS } = await load('parking/js/levels.js');
 const { piecesOf } = await load('tracing/js/voice.js');
 const { default: dots } = await import('../../dots/pictures.json', { with: { type: 'json' } });
 
@@ -66,7 +66,6 @@ const LINES = {
   parking: [
     'Tap one with nothing in its way.', 'Every car is out! Well done!',
     ...PARKS.flatMap(({ name }) => [`The cars at ${name} are stuck!`, `Can you get every car out of ${name}?`]),
-    ...LOOKS.flatMap(({ name }) => [`The ${name}`, `The ${name} is in the way.`]),
   ],
   cakes: cakeLines(),
 };

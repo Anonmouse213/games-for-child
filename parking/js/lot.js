@@ -9,7 +9,7 @@ const upper = (text) => text[0].toUpperCase() + text.slice(1);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 export class Lot {
-  /** on: { onLeave(car), onBump(car, blocker), onEmpty() } */
+  /** on: { onLeave(car), onBump(car), onEmpty() } */
   constructor({ stage, pad, trees }, on) {
     Object.assign(this, { stage, pad, trees, on, level: null, left: [], routes: [], timers: new Set() });
     new ResizeObserver(() => this.plant()).observe(stage);
@@ -98,7 +98,7 @@ export class Lot {
       if (!calm.matches) {
         this.buttons.get(blocker).firstChild.animate({ transform: ['none', `translate(${dx * 5}%, ${dy * 5}%) rotate(2deg)`, 'rotate(-2deg)', 'none'] }, { duration: 260 });
       }
-      this.on.onBump(car, blocker);
+      this.on.onBump(car);
     });
     this.after(wait + out + back, () => { car.moving = false; });
   }
