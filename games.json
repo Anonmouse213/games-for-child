@@ -9,5 +9,6 @@
   { "name": "Feed the Animals", "folder": "feed" },
   { "name": "Sticker Scenes", "folder": "stickers" },
   { "name": "Shape Builder", "folder": "shapes" },
-  { "name": "Cake Maker", "folder": "cakes" }
+  { "name": "Cake Maker", "folder": "cakes" },
+  { "name": "Car Park", "folder": "parking" }
 ]

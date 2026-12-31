@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Car Park</title>
+<meta name="description" content="Work out which car can drive out next, until the car park is empty. Free, with no ads and no tracking.">
+<meta name="theme-color" content="#a9dfe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- Adding any game to the home screen installs the whole My Games app. -->
+<meta name="apple-mobile-web-app-title" content="My Games">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="preload" href="../colour-tile/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The shared look comes from Colour Tile; style.css adds what only this game has. -->
+<link rel="stylesheet" href="../colour-tile/style.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700M17.500 2.500v4.300h-4.300"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.9-4.7 4.500 1.2 6.400L12 17.400l-5.700 3.100 1.200-6.400L2.800 9.600l6.400-.9z"/></symbol>
+</svg>
+
+<main id="gallery">
+  <header class="masthead">
+    <div class="title">
+      <a class="key" id="home" href="../" aria-label="All games"><svg aria-hidden="true"><use href="#i-home"/></svg></a>
+      <h1 class="wordmark" aria-label="Car Park"></h1>
+    </div>
+  </header>
+  <div class="wall" id="wall"></div>
+  <footer><button class="plain" id="grownups">For grown-ups</button></footer>
+</main>
+
+<section id="play" hidden aria-label="Car Park">
+  <header class="bar">
+    <button class="key" id="back" aria-label="Back to all car parks"><svg><use href="#i-back"/></svg></button>
+    <div class="stars" id="stars" role="img"></div>
+    <button class="key" id="sound" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+  </header>
+  <div class="stage" id="stage">
+    <div class="trees" id="trees" aria-hidden="true"></div>
+    <div class="pad" id="pad"></div>
+    <div class="parade" id="parade" aria-hidden="true"></div>
+    <div class="after" id="after" hidden>
+      <button class="big" id="next"><svg aria-hidden="true"><use href="#i-next"/></svg><span>Next car park</span></button>
+      <button class="big quiet" id="again"><svg aria-hidden="true"><use href="#i-again"/></svg><span>Again</span></button>
+    </div>
+  </div>
+</section>
+
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title" tabindex="-1" autofocus>For grown-ups</h2>
+  <h3>Put it on the home screen</h3>
+  <p><b>iPad:</b> open this page in Safari, tap Share, then Add to Home Screen. It is added as My Games, which holds every game.</p>
+  <p><b>Android:</b> open this page in Chrome, tap the three dots, then Add to home screen or Install.</p>
+  <p>Once this page has opened, the game also works offline.</p>
+  <h3>How it works</h3>
+  <p>The cars are all stuck. Each one can only drive the way its arrow points. Tap a car with nothing in its way and it drives out, which makes room for others. Get them all out to win.</p>
+  <p>Each car park has three stars, and each star has more cars, up to 16. After three stars, there is a new puzzle every time.</p>
+  <p>It is not possible to get stuck or lose. A car that is tapped too soon bumps the one in its way and rolls back.</p>
+  <h3>If it gets too hard</h3>
+  <p>After a few bumps or a short wait, a car that can leave rocks and glows. Ask your child what is in the way of the car they want, and then what is in the way of that one.</p>
+  <h3>The voice</h3>
+  <p>It says which car is leaving and which one is in the way, using the voice built into this device. The game can be played with the sound off. If you hear sounds but no words, turn on a spoken English voice in the device's settings.</p>
+  <h3>Privacy</h3>
+  <p>There are no ads, accounts or tracking. Stars are saved only on this device.</p>
+  <button class="big" data-close>Close</button>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+</body>
+</html>

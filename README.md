@@ -168,3 +168,15 @@ changing those. `cakes/js/foods.js` lists the foods, choices and toppings, `cake
 `cakes/js/toppings.js` everything that goes on it, `cakes/js/kitchen.js` the bowl and the oven, `cakes/js/board.js` handles
 decorating, `cakes/js/orders.js` what the animals ask for, and `cakes/tools/cover.html` is the picture for the games page.
 Taking something out of `foods.js` or `toppings.js` also takes it off food already saved.
+
+## Car Park
+
+The cars are stuck. Each can only drive the way its arrow points, so tap one with nothing in its way, which makes room for
+others, until the car park is empty. It is not possible to get stuck. There are 12 car parks, and each has three stars with
+more cars: up to 6, then 10, then 16 with buses and trucks. After three stars there is a new puzzle every time. A car
+tapped too soon bumps the one in its way, and after a few bumps or a long pause one that can leave rocks and glows.
+
+It uses Colour Tile's `style.css`, font, sounds and confetti, and Tracing's voice, so check it too after changing those.
+`parking/js/levels.js` holds the car parks and vehicles and makes the puzzles, `parking/js/draw.js` draws them,
+`parking/js/lot.js` handles tapping and driving, and `parking/tools/cover.html` is the picture for the games page.
+After changing `levels.js`, run `node parking/tools/check.mjs`, which checks that every puzzle can be finished.
