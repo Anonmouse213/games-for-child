@@ -3,32 +3,33 @@
 // The background takes every touch and works out which sticker is under it, because the
 // see-through corners of one sticker often cover another.
 
-import { sceneOf, stickerOf } from './things.js';
+import { groundOf, sizeOf, stickerOf } from './things.js';
 
 export const MOST = 50; // stickers in one picture, so older tablets keep up
 const SMALLEST = 80, BIGGEST = 1000;
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 const round = (v) => Math.round(v * 10) / 10;
 
-function placeAt(el, { x, y, s, r, f }) {
-  el.style.cssText = `left:${x / 10}%;top:${y / 10}%;width:${s / 10}%;rotate:${r}deg`;
+function placeAt(el, { x, y, s, r, f }, [w, h]) {
+  el.style.cssText = `left:${x / w * 100}%;top:${y / h * 100}%;width:${s / w * 100}%;rotate:${r}deg`;
   el.firstChild.style.scale = f ? '-1 1' : '';
 }
 
 /** A sticker or a whole picture to look at. */
-function stickerEl(sticker, tag) {
+function stickerEl(sticker, tag, size) {
   const el = document.createElement(tag), { src, name } = stickerOf.get(sticker.p);
   el.className = 'sticker';
   el.innerHTML = `<span><img alt="" draggable="false" src="${src}"></span>`;
   if (tag === 'button') el.setAttribute('aria-label', name);
-  placeAt(el, sticker);
+  placeAt(el, sticker, size);
   return el;
 }
-export function pictureEl({ scene, stickers }) {
-  const el = document.createElement('span');
+export function pictureEl(picture) {
+  const el = document.createElement('span'), size = sizeOf(picture);
   el.className = 'picture';
-  el.innerHTML = `<img alt="" loading="lazy" src="${sceneOf.get(scene).src}">`;
-  el.append(...stickers.map((sticker) => stickerEl(sticker, 'span')));
+  el.style.setProperty('--ratio', size[0] / size[1]);
+  el.innerHTML = `<img alt="" loading="lazy" src="${groundOf(picture)}">`;
+  el.append(...picture.stickers.map((sticker) => stickerEl(sticker, 'span', size)));
   return el;
 }
 
@@ -74,6 +75,8 @@ export class Scene {
   open(picture) {
     this.close();
     this.picture = picture;
+    this.size = sizeOf(picture);
+    this.el.style.setProperty('--ratio', this.size[0] / this.size[1]);
     this.draw();
   }
 
@@ -86,9 +89,9 @@ export class Scene {
   }
 
   draw() {
-    const { scene, stickers } = this.picture;
-    this.el.innerHTML = `<img class="ground" alt="" draggable="false" src="${sceneOf.get(scene).src}">`;
-    this.els = new Map(stickers.map((sticker) => [sticker, stickerEl(sticker, 'button')]));
+    const { stickers } = this.picture;
+    this.el.innerHTML = `<img class="ground" alt="" draggable="false" src="${groundOf(this.picture)}">`;
+    this.els = new Map(stickers.map((sticker) => [sticker, stickerEl(sticker, 'button', this.size)]));
     this.el.append(...this.els.values());
     for (const { p } of stickers) solid(stickerOf.get(p).src);
     this.choose(null);
@@ -131,15 +134,15 @@ export class Scene {
 
   /** Add a sticker, at x and y or in the emptiest place. Returns its element, or nothing if there are too many. */
   add(key, x, y) {
-    const { stickers } = this.picture;
+    const { stickers } = this.picture, [w, h] = this.size;
     if (stickers.length >= MOST) return null;
     if (x === undefined) {
-      const room = (at) => Math.min(...stickers.map((one) => Math.hypot(one.x - at.x, one.y - at.y)), 999);
-      const spots = Array.from({ length: 12 }, () => ({ x: 200 + Math.random() * 600, y: 330 + Math.random() * 480 }));
+      const room = (at) => Math.min(...stickers.map((one) => Math.hypot(one.x - at.x, one.y - at.y)), Infinity);
+      const spots = Array.from({ length: 12 }, () => ({ x: w * (0.2 + Math.random() * 0.6), y: h * (0.33 + Math.random() * 0.48) }));
       ({ x, y } = spots.reduce((best, spot) => (room(spot) > room(best) ? spot : best)));
     }
-    const sticker = { p: key, x: round(clamp(x, 0, 1000)), y: round(clamp(y, 0, 1000)), s: stickerOf.get(key).size, r: 0, f: 0 };
-    const el = stickerEl(sticker, 'button');
+    const sticker = { p: key, x: round(clamp(x, 0, w)), y: round(clamp(y, 0, h)), s: stickerOf.get(key).size, r: 0, f: 0 };
+    const el = stickerEl(sticker, 'button', this.size);
     solid(stickerOf.get(key).src);
     this.change(() => {
       stickers.push(sticker);
@@ -156,9 +159,11 @@ export class Scene {
     this.change((_, sticker) => {
       make(sticker);
       sticker.s = round(clamp(sticker.s, SMALLEST, BIGGEST));
-      placeAt(this.els.get(sticker), sticker);
+      this.place(sticker);
     });
   }
+
+  place(sticker) { placeAt(this.els.get(sticker), sticker, this.size); }
 
   remove() {
     if (!this.chosen) return;
@@ -182,20 +187,29 @@ export class Scene {
 
   ground(scene) {
     this.change((picture) => { picture.scene = scene; });
-    this.el.firstChild.src = sceneOf.get(scene).src;
+    this.el.firstChild.src = groundOf(this.picture);
   }
 
   // ---- touch --------------------------------------------------------------------
 
-  /** Where a finger is, out of 1000. */
+  /** How many of the picture's own units fit in this much of the screen. */
+  units(pixels) { return pixels / this.el.clientWidth * this.size[0]; }
+
+  /** Where a finger is, in the picture's own units. */
   at(e) {
     const box = this.el.getBoundingClientRect();
-    return { x: (e.clientX - box.left) / box.width * 1000, y: (e.clientY - box.top) / box.height * 1000 };
+    return { x: this.units(e.clientX - box.left), y: this.units(e.clientY - box.top) };
+  }
+
+  /** Whether a place is on the picture, or only just off it. */
+  near({ x, y }) {
+    const edge = 60, [w, h] = this.size;
+    return x > -edge && y > -edge && x < w + edge && y < h + edge;
   }
 
   /** The sticker under a finger: the front one it really touches, or else the nearest within reach. */
   under(at) {
-    const reach = 22 / this.el.clientWidth * 1000; // small stickers are easier to hit than they look
+    const reach = this.units(22); // small stickers are easier to hit than they look
     let near = null, gap = Infinity;
     for (const sticker of [...this.picture.stickers].reverse()) {
       const turn = -sticker.r * Math.PI / 180, dx = at.x - sticker.x, dy = at.y - sticker.y;
@@ -240,7 +254,7 @@ export class Scene {
   move(e) {
     const finger = this.fingers.get(e.pointerId), { sticker } = finger;
     finger.at = this.at(e);
-    if (!finger.moved && Math.hypot(finger.at.x - finger.from.x, finger.at.y - finger.from.y) < 7 / this.el.clientWidth * 1000) return;
+    if (!finger.moved && Math.hypot(finger.at.x - finger.from.x, finger.at.y - finger.from.y) < this.units(7)) return;
     if (!finger.moved) this.raise(sticker);
     finger.moved = true;
     const [a, b] = this.held(sticker), { was } = a;
@@ -257,9 +271,11 @@ export class Scene {
       sticker.y = was.y + (a.at.y + b.at.y - a.from.y - b.from.y) / 2;
     }
     // Its middle always stays on the picture, so none can be lost over the edge.
-    Object.assign(sticker, { x: clamp(sticker.x, 0, 1000), y: clamp(sticker.y, 0, 1000) });
-    placeAt(this.els.get(sticker), sticker);
+    this.keepOn(sticker);
+    this.place(sticker);
   }
+
+  keepOn(sticker) { Object.assign(sticker, { x: clamp(sticker.x, 0, this.size[0]), y: clamp(sticker.y, 0, this.size[1]) }); }
 
   /** A sticker that is picked up goes on top of the rest. */
   raise(sticker) {
@@ -289,7 +305,7 @@ export class Scene {
     let r = ((sticker.r % 360) + 540) % 360 - 180;
     if (Math.abs(r) < 6) r = 0; // nearly upright was meant to be upright
     Object.assign(sticker, { x: round(sticker.x), y: round(sticker.y), s: round(sticker.s), r: round(r) });
-    placeAt(this.els.get(sticker), sticker);
+    this.place(sticker);
   }
 
   settle() {
@@ -316,7 +332,7 @@ export class Scene {
   key(e) {
     const step = { ArrowLeft: [-25, 0], ArrowRight: [25, 0], ArrowUp: [0, -25], ArrowDown: [0, 25] }[e.key];
     if (!this.chosen) return;
-    if (step) this.adjust((sticker) => { sticker.x = clamp(sticker.x + step[0], 0, 1000); sticker.y = clamp(sticker.y + step[1], 0, 1000); });
+    if (step) this.adjust((sticker) => { sticker.x += step[0]; sticker.y += step[1]; this.keepOn(sticker); });
     else if (e.key === 'Delete' || e.key === 'Backspace') this.remove();
     else return;
     e.preventDefault();
@@ -324,12 +340,12 @@ export class Scene {
 }
 
 /** Draw a picture as an image file, for keeping outside the game. */
-export async function paintFile({ scene, stickers }) {
-  const side = 1200, k = side / 1000, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
-  canvas.width = canvas.height = side;
+export async function paintFile(picture) {
+  const { stickers } = picture, k = 1.2, [w, h] = sizeOf(picture).map((side) => Math.round(side * k)), canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  Object.assign(canvas, { width: w, height: h });
   const load = async (src) => { const image = new Image(); image.src = src; await image.decode(); return image; };
-  const [ground, ...images] = await Promise.all([sceneOf.get(scene).src, ...stickers.map(({ p }) => stickerOf.get(p).src)].map(load));
-  ctx.drawImage(ground, 0, 0, side, side);
+  const [ground, ...images] = await Promise.all([groundOf(picture), ...stickers.map(({ p }) => stickerOf.get(p).src)].map(load));
+  ctx.drawImage(ground, 0, 0, w, h);
   stickers.forEach(({ x, y, s, r, f }, i) => {
     ctx.save();
     ctx.translate(x * k, y * k);

@@ -11,9 +11,10 @@ export class Tray {
     new ResizeObserver(() => this.draw()).observe(el);
   }
 
-  open(stickers) {
+  /** from: the sticker to open at, if not the first. */
+  open(stickers, from) {
     this.stickers = stickers;
-    this.first = 0;
+    this.first = Math.max(stickers.findIndex(({ key }) => key === from), 0);
     this.draw();
   }
 
@@ -31,8 +32,8 @@ export class Tray {
     const { clientWidth: w, clientHeight: h } = this.el;
     if (!w || !h) return;
     this.letGo();
-    const best = Math.min(innerWidth, innerHeight) >= 700 ? 100 : 74;
-    this.across = Math.max(Math.floor(w / best), 3);
+    const best = Math.min(innerWidth, innerHeight) >= 700 ? 88 : 66;
+    this.across = Math.max(Math.floor(w / best), 2);
     this.down = Math.max(Math.floor(h / best), 1);
     this.first = Math.floor(this.first / this.many) * this.many; // the same stickers stay in view after turning the screen
     const side = Math.floor(Math.min(w / this.across, h / this.down));
